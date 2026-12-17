@@ -50,7 +50,7 @@ function render(s) {
   const next = s.lineup.slice(0, 5);
   const ideas = s.ideas.slice(0, 3);
   $('left').innerHTML = head + (next.length ? `<div class="next"><div class="label">Siguientes</div><ol>${next.map((q, i) =>
-    `<li><span class="n">${i + 1}</span><span>${esc(q.title)} <span class="muted">· ${esc(q.artist || '')}</span></span><span class="v">👍 ${q.votes.length}</span></li>`).join('')}</ol></div>` : '')
+    `<li><span class="n">${i + 1}</span><span>${esc(q.title)} <span class="muted">· ${esc(q.artist || '')}</span></span><span class="v">🎤 ${q.mics.length}&nbsp;&nbsp;👍 ${q.votes.length}</span></li>`).join('')}</ol></div>` : '')
     + (ideas.length ? `<div class="next ideas"><div class="label">💡 Propuestas del público</div><ol>${ideas.map((q, i) =>
       `<li><span class="n">${i + 1}</span><span>${esc(q.title)} <span class="muted">· ${esc(q.artist || '')}</span></span><span class="v">👍 ${q.votes.length}</span></li>`).join('')}</ol></div>` : '');
 }
