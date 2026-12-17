@@ -10,21 +10,22 @@
   body { overflow: hidden; --bg: #1D1D1B; --text: #F7F7F6; --muted: #A7A6A1; --line: #393936; background: var(--bg); color: var(--text); }
   .stage { display: grid; grid-template-columns: 1.4fr 1fr; gap: 4vw; height: 100vh; padding: 5vh 5vw; align-items: center; }
   .label { text-transform: uppercase; letter-spacing: .3vw; color: var(--amber); font-weight: 600; font-size: 1.6vw; }
-  .song { font-size: 5vw; font-weight: 700; line-height: 1.05; margin: 1vh 0; letter-spacing: -.1vw; }
+  .song { font-size: 4.6vw; font-weight: 700; line-height: 1.05; margin: 1vh 0; letter-spacing: -.1vw; }
   .artist { font-size: 2.4vw; line-height: 1.4; color: var(--muted); }
   .idle .artist { margin-top: 1vh; }
   .singer { font-size: 2.6vw; margin-top: 2vh; color: var(--amber); font-weight: 600; }
-  .next { margin-top: 6vh; }
+  .next { margin-top: 4.5vh; }
+  #left { max-height: 90vh; overflow: hidden; }
   .next ol { margin: 1.5vh 0 0; padding: 0; list-style: none; }
-  .next li { font-size: 2vw; padding: 1vh 0; border-bottom: 1px solid var(--line); display: flex; gap: 1.2vw; }
+  .next li { font-size: 1.8vw; padding: .8vh 0; border-bottom: 1px solid var(--line); display: flex; gap: 1.2vw; }
   .next li span.v { margin-left: auto; color: var(--amber); font-weight: 700; }
   .next li span.n { color: var(--muted); font-weight: 700; width: 2.5vw; }
   .qrbox { background: #fff; border-radius: 2vw; padding: 2vw; text-align: center; color: #1D1D1B; }
   .qrbox svg { width: 100%; height: auto; display: block; }
   .qrbox b { display: block; font-size: 2.4vw; margin-top: 1.2vw; }
   .qrbox small { font-size: 1.3vw; color: #53534E; word-break: break-all; }
-  .next.ideas { margin-top: 4vh; opacity: .8; }
-  .next.ideas li { font-size: 1.6vw; }
+  .next.ideas { margin-top: 3.5vh; opacity: .8; }
+  .next.ideas li { font-size: 1.5vw; }
   .idle .song { line-height: 1.25; padding: .05em 0 .15em; margin: 1.5vh 0; color: var(--amber); }
 </style>
 </head>
@@ -53,13 +54,25 @@ function render(s) {
     `<li><span class="n">${i + 1}</span><span>${esc(q.title)} <span class="muted">· ${esc(q.artist || '')}</span></span><span class="v">🎤 ${q.mics.length}&nbsp;&nbsp;👍 ${q.votes.length}</span></li>`).join('')}</ol></div>` : '')
     + (ideas.length ? `<div class="next ideas"><div class="label">💡 Propuestas del público</div><ol>${ideas.map((q, i) =>
       `<li><span class="n">${i + 1}</span><span>${esc(q.title)} <span class="muted">· ${esc(q.artist || '')}</span></span><span class="v">👍 ${q.votes.length}</span></li>`).join('')}</ol></div>` : '');
+  fit();
 }
+// Que todo quepa en cualquier pantalla o proyector: si no cabe, quita primero propuestas y luego siguientes (mín. 3).
+function fit() {
+  const left = $('left'), over = () => left.scrollHeight > left.clientHeight + 1;
+  for (const sel of ['.ideas li', '.next:not(.ideas) li']) {
+    let items = left.querySelectorAll(sel);
+    while (over() && items.length > (sel.startsWith('.ideas') ? 0 : 3)) { items[items.length - 1].remove(); items = left.querySelectorAll(sel); }
+    const ideas = left.querySelector('.ideas');
+    if (ideas && !ideas.querySelector('li')) ideas.remove();
+  }
+}
+let last; addEventListener('resize', () => last && render(last));
 
 if (!configured) notConfigured();
 else {
   $('qr').innerHTML = qrSvg(guestUrl());
   render({ lineup: [], ideas: [], nowPlaying: null });
-  watchSongs(s => s && render(s));
+  watchSongs(s => s && render(last = s));
 }
 </script>
 </body>

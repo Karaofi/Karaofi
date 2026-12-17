@@ -31,6 +31,14 @@
   .gate { max-width: 520px; margin: 80px auto; padding: 0 20px; text-align: center; }
   .gate .btn { margin-top: 16px; }
   a.btn { text-decoration: none; text-align: center; }
+  /* Móvil: los botones bajan a su propia línea para que se vea bien la canción y quién canta */
+  @media (max-width: 600px) {
+    #queue .row, #ideas .row { flex-wrap: wrap; row-gap: 10px; }
+    #queue .actions, #ideas .actions { flex-basis: 100%; justify-content: stretch; }
+    #queue .actions .btn, #ideas .actions .btn { flex: 1; white-space: nowrap; }
+    #queue .actions .btn.ghost[title], #ideas .actions .btn.ghost[title] { flex: none; min-width: 48px; }
+    .votes { min-width: 40px; }
+  }
 </style>
 </head>
 <body>
@@ -129,7 +137,7 @@ function who(s) {
 function render() {
   const played = state.all.filter(s => s.status === 'played').length;
   const singers = state.lineup.reduce((n, s) => n + s.mics.length, 0);
-  $('stats').textContent = `${state.lineup.length} para cantar · ${state.ideas.length} ideas · ${singers} apuntados · ${played} cantadas`;
+  $('stats').textContent = `${state.lineup.length} para cantar · ${state.ideas.length} propuestas · ${singers} apuntados · ${played} ${played === 1 ? 'cantada' : 'cantadas'}`;
 
   const n = state.nowPlaying;
   $('now').innerHTML = n ? `<div class="nowbig">

@@ -26,7 +26,7 @@
   <div id="now"></div>
 
   <section id="pick" hidden>
-    <input class="search" id="search" type="search" placeholder="🔎 Busca canción o artista" autocomplete="off">
+    <input class="search" id="search" type="search" enterkeyhint="search" placeholder="🔎 Busca canción o artista" autocomplete="off">
     <div class="chips" id="chips"></div>
     <div class="list" id="catalog"></div>
     <button class="other" id="otherBtn">✍️ ¿No está la tuya? Escríbela</button>
@@ -52,12 +52,12 @@
   <div id="freeFields" hidden>
     <h2>Escribe tu canción</h2>
     <label for="fTitle">Canción</label>
-    <input type="text" id="fTitle" maxlength="80" placeholder="Ej.: Corazón contento">
+    <input type="text" id="fTitle" maxlength="80" enterkeyhint="next" placeholder="Ej.: Corazón contento">
     <label for="fArtist">Artista (opcional)</label>
-    <input type="text" id="fArtist" maxlength="80" placeholder="Ej.: Marisol">
+    <input type="text" id="fArtist" maxlength="80" enterkeyhint="next" placeholder="Ej.: Marisol">
   </div>
   <label for="fName">Tu nombre o apodo <span class="opt">(opcional)</span></label>
-  <input type="text" id="fName" maxlength="60" placeholder="Puedes dejarlo en blanco">
+  <input type="text" id="fName" maxlength="60" enterkeyhint="done" placeholder="Puedes dejarlo en blanco">
   <div class="hint">🔒 Nadie más lo verá. Sin nombre también vale: te avisaremos aquí, en tu móvil, cuando te toque.</div>
   <div class="hint">🎶 Si alguien más pulsa 🎤, la cantáis juntos. Nadie sabrá que te has apuntado hasta que suene.</div>
   <button class="btn" type="submit" id="singBtn" value="sing">🎤 Me apunto a cantarla</button>
@@ -107,7 +107,8 @@ function renderCatalog() {
   const q = norm(query);
   const items = CATALOG.filter(([t, a, tags]) => (!filter || tags.includes(filter)) && (!q || norm(t + ' ' + a).includes(q)));
   if (!items.length) {
-    $('catalog').innerHTML = `<div class="empty">No la tenemos en la lista… ¡pero puedes escribirla abajo! 👇</div>`;
+    $('catalog').innerHTML = `<div class="empty">No la tenemos en la lista… ¡pero puedes añadirla tú!
+      <button class="btn" id="writeIt" style="width:100%;height:48px;margin-top:14px">✍️ Escribir «${esc(query.trim())}»</button></div>`;
     return;
   }
   $('catalog').innerHTML = items.map(([t, a]) => {
@@ -121,10 +122,11 @@ function renderCatalog() {
 function songRow(s, i) {
   const pos = i === null ? '' : `<div class="pos ${i < 3 ? 'top3' : ''}">${i + 1}</div>`;
   const mine = canDelete(s, uid) ? `<a href="#" data-del="${s.id}" class="del">quitar</a>` : '';
-  const who = s.mics.includes(uid) ? '🎤 Te has apuntado' : s.mics.length ? `🎤 ${s.mics.length} ${s.mics.length > 1 ? 'personas' : 'persona'}` : '';
+  const others = s.mics.filter(m => m !== uid).length;
+  const who = s.mics.includes(uid) ? (others ? `🎤 Tú y ${others} más` : '🎤 Te has apuntado') : s.mics.length ? `🎤 ${s.mics.length} ${s.mics.length > 1 ? 'personas' : 'persona'}` : '';
   const line = [who, mine].filter(Boolean).join(' · ');
   return `<div class="row ${i === null ? 'idea' : ''}">${pos}
-    <div class="info"><div class="t">${esc(s.title)}</div><div class="a">${esc(s.artist || '')}</div>
+    <div class="info"><div class="t">${s.pinned ? '<span title="El presentador la ha subido">📌</span> ' : ''}${esc(s.title)}</div><div class="a">${esc(s.artist || '')}</div>
       ${line ? `<div class="who">${line}</div>` : ''}${links(s.title, s.artist)}</div>${pair(s)}</div>`;
 }
 
@@ -246,6 +248,7 @@ $('sheet').addEventListener('submit', async e => {
   $('singBtn').disabled = $('likeBtn').disabled = false;
 });
 $('sheetBg').onclick = closeSheet;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('sheet').classList.contains('open')) closeSheet(); });
 
 // ---------- eventos ----------
 document.addEventListener('click', async e => {
@@ -275,7 +278,8 @@ document.addEventListener('click', async e => {
     try { await deleteMine(s, uid); } catch (err) { fail(err); }
   } else if (t.id === 'dice') {
     const pool = CATALOG.filter(([ti, a, tags]) => (!filter || tags.includes(filter)) && !inQueue(ti, a));
-    const [title, artist] = pool[Math.floor(Math.random() * pool.length)] || CATALOG[0];
+    if (!pool.length) return toast('¡Ya están todas pedidas! Vota las de la lista 👍');
+    const [title, artist] = pool[Math.floor(Math.random() * pool.length)];
     openSheet({ kind: 'pick', song: { title, artist } });
   } else if ('f' in t.dataset) {
     filter = t.dataset.f; renderChips(); renderCatalog();
@@ -283,7 +287,20 @@ document.addEventListener('click', async e => {
 });
 
 $('search').addEventListener('input', e => { query = e.target.value; renderCatalog(); });
+$('search').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
 $('otherBtn').onclick = () => openSheet({ kind: 'free' });
+// Sin resultados: escribirla directamente, con lo buscado ya puesto.
+$('catalog').addEventListener('click', e => {
+  if (e.target.id !== 'writeIt') return;
+  openSheet({ kind: 'free' }); $('fTitle').value = query.trim();
+});
+// «Intro» en el teclado pasa al siguiente campo o lo cierra: nunca te apunta a cantar sin querer.
+$('sheet').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !e.target.matches('input')) return;
+  e.preventDefault();
+  const next = { fTitle: 'fArtist', fArtist: 'fName' }[e.target.id];
+  next ? $(next).focus() : e.target.blur();
+});
 $('meBtn').onclick = () => {
   const n = prompt('Tu nombre o apodo (opcional, solo lo ve el presentador)', myName);
   if (n !== null) { myName = n.trim(); localStorage.setItem('kname', myName); render(); }
