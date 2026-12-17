@@ -33,7 +33,7 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const T = {
   es: {
     lang: 'Idioma', toDark: 'Cambiar a modo oscuro', toLight: 'Cambiar a modo claro',
-    sub: 'Mira qué viene y elige la tuya', tabQueue: 'Lista y votos', tabPick: 'Elegir canción',
+    sub: 'Elige la tuya o vota cuál quieres que salga', tabQueue: 'Lista y votos', tabPick: 'Elegir canción',
     search: '🔎 Busca canción o artista', other: '✍️ ¿No está la tuya? Escríbela',
     intro: 'Vota tus favoritas con 👍: no hace falta registrarse ni cantar.', goPick: '➕ Pedir una canción',
     legLike: '👍 = me gusta', legMic: '🎤 = me apunto (solo o en grupo)',
@@ -63,7 +63,7 @@ const T = {
   },
   en: {
     lang: 'Language', toDark: 'Switch to dark mode', toLight: 'Switch to light mode',
-    sub: "See what's coming up and pick yours", tabQueue: 'List & votes', tabPick: 'Pick a song',
+    sub: 'Pick yours or vote for the one you want next', tabQueue: 'List & votes', tabPick: 'Pick a song',
     search: '🔎 Search song or artist', other: "✍️ Can't find yours? Type it in",
     intro: 'Vote for your favourites with 👍: no sign-up, and no need to sing.', goPick: '➕ Request a song',
     legLike: '👍 = I like it', legMic: "🎤 = I'll sing it (solo or in a group)",
@@ -93,7 +93,7 @@ const T = {
   },
   pt: {
     lang: 'Idioma', toDark: 'Mudar para modo escuro', toLight: 'Mudar para modo claro',
-    sub: 'Vê o que vem aí e escolhe a tua', tabQueue: 'Lista e votos', tabPick: 'Escolher música',
+    sub: 'Escolhe a tua ou vota na que queres que toque', tabQueue: 'Lista e votos', tabPick: 'Escolher música',
     search: '🔎 Procura música ou artista', other: '✍️ Não encontras a tua? Escreve-a',
     intro: 'Vota nas tuas favoritas com 👍: sem registo e sem teres de cantar.', goPick: '➕ Pedir uma música',
     legLike: '👍 = gosto', legMic: '🎤 = eu canto (sozinho ou em grupo)',
@@ -123,7 +123,7 @@ const T = {
   },
   it: {
     lang: 'Lingua', toDark: 'Passa alla modalità scura', toLight: 'Passa alla modalità chiara',
-    sub: 'Guarda cosa arriva e scegli la tua', tabQueue: 'Lista e voti', tabPick: 'Scegli canzone',
+    sub: 'Scegli la tua o vota quella che vuoi sentire', tabQueue: 'Lista e voti', tabPick: 'Scegli canzone',
     search: '🔎 Cerca canzone o artista', other: '✍️ Non trovi la tua? Scrivila',
     intro: 'Vota le tue preferite con 👍: niente registrazione e non devi cantare.', goPick: '➕ Richiedi una canzone',
     legLike: '👍 = mi piace', legMic: '🎤 = la canto io (da solo o in gruppo)',
