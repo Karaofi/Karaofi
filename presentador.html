@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex">
 <title>🎛️ Panel del karaoke</title>
 <link rel="stylesheet" href="styles.css">
+<script src="theme.js"></script>
 <style>
   .grid { display: grid; grid-template-columns: 1fr 300px; gap: 20px; max-width: 1200px; margin: 0 auto; padding: 20px; }
   @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
@@ -17,16 +18,17 @@
   .nowbig .info { flex: 1; min-width: 200px; }
   .nowbig b { font-size: 22px; font-weight: 600; display: block; }
   .actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-  .votes { flex: none; min-width: 52px; text-align: center; font-weight: 800; color: var(--orange-700); }
+  .votes { flex: none; min-width: 52px; text-align: center; font-weight: 800; color: var(--accent-text); }
   .row.next { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber) inset; }
-  .yt { background: #fff; color: var(--text); border: 1px solid var(--muted); text-decoration: none; }
+  .yt { background: var(--panel); color: var(--text); border: 1px solid var(--muted); text-decoration: none; }
   .qr { background: #fff; border-radius: 12px; padding: 10px; border: 1px solid var(--line); }
   .qr svg { width: 100%; height: auto; display: block; }
   .url { font-family: ui-monospace, monospace; font-size: 14px; word-break: break-all; margin-top: 8px; }
   .help li { margin-bottom: 6px; color: var(--muted); font-size: 14px; }
-  .pin { color: var(--orange-700); }
+  .pin { color: var(--accent-text); }
   .row.idea { opacity: .75; border-style: dashed; }
-  .mics { color: var(--orange-700); }
+  .mics { color: var(--accent-text); }
+  .headrow { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
   .gate { max-width: 520px; margin: 80px auto; padding: 0 20px; text-align: center; }
   .gate .btn { margin-top: 16px; }
   a.btn { text-decoration: none; text-align: center; }
@@ -37,7 +39,7 @@
 
 <div id="app" class="grid" hidden>
   <main>
-    <h1>🎛️ Panel del karaoke</h1>
+    <div class="headrow"><h1>🎛️ Panel del karaoke</h1><div class="theme-switch"></div></div>
     <div class="muted" id="stats"></div>
 
     <h2>Cantando ahora</h2>

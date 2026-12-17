@@ -33,7 +33,41 @@
   --radius: 16px;            /* roundedCorners */
   --radius-sm: 8px;
   --shadow: 0 2px 10px rgba(29, 29, 27, .07);
+  --on-accent: #1D1D1B;      /* texto sobre ámbar (buttonsPrimaryTextDefault) */
+  --top-bg: rgba(255, 255, 255, .94);
+  --toast-bg: #1D1D1B;
+  --toast-text: #F7F7F6;
+  --accent-text: var(--orange-700); /* textos de acento (votos, 📌, cantantes) */
+  color-scheme: light;
 }
+
+/* modo oscuro: DarkColorsPalette de IATI Mobile */
+:root[data-theme="dark"] {
+  --golden-200: #3A2C17;     /* golden_900 */
+  --golden-300: #4D3A1A;
+  --bg: #1D1D1B;             /* neutral_950 · surfacePrimary (dark) */
+  --panel: #32322F;          /* neutral_900 · surfaceSecondary (dark) */
+  --panel2: #393936;         /* neutral_800 */
+  --line: #454440;           /* neutral_700 */
+  --field: #53534E;          /* neutral_500 */
+  --text: #F7F7F6;           /* neutral_50 · textInverse */
+  --text2: #E4E4E3;          /* neutral_100 */
+  --muted: #A7A6A1;          /* neutral_300 */
+  --shadow: 0 2px 10px rgba(0, 0, 0, .35);
+  --top-bg: rgba(29, 29, 27, .94);
+  --toast-bg: #F7F7F6;
+  --toast-text: #1D1D1B;
+  --accent-text: #FBBA00;    /* amber_500: legible sobre fondo oscuro */
+  color-scheme: dark;
+}
+
+/* selector de tema ☀️ 🌗 🌙 */
+.theme-switch { flex: none; display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px;
+  background: var(--panel2); border: 1px solid var(--line); }
+.theme-switch button { width: 30px; height: 28px; border-radius: 999px; background: transparent; font-size: 15px;
+  line-height: 1; padding: 0; opacity: .55; }
+.theme-switch button[aria-pressed="true"] { background: var(--panel); opacity: 1; box-shadow: var(--shadow); }
+:root[data-theme="dark"] .theme-switch button[aria-pressed="true"] { background: var(--bg); }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--bg); color: var(--text);
   font: 16px/1.5 Onest, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -44,12 +78,13 @@ button { cursor: pointer; border: 0; }
 .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px 120px; }
 
 /* cabecera */
-.top { position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,.94); backdrop-filter: blur(10px);
+.top { position: sticky; top: 0; z-index: 5; background: var(--top-bg); backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line); }
 .top .wrap { padding-bottom: 0; }
-.brand { display: flex; align-items: center; gap: 10px; padding: 14px 0 8px; }
+.brand { display: flex; align-items: center; gap: 8px; padding: 14px 0 8px; }
+.brand > div:first-child { flex: 1; min-width: 0; }
 .brand h1 { font-size: 22px; line-height: 28px; font-weight: 600; margin: 0; }
-.brand .me { margin-left: auto; font-size: 14px; color: var(--text2); background: var(--panel2); padding: 6px 12px;
+.brand .me { white-space: nowrap; max-width: 120px; overflow: hidden; text-overflow: ellipsis; font-size: 14px; color: var(--text2); background: var(--panel2); padding: 6px 12px;
   border: 1px solid var(--line); border-radius: 999px; font-weight: 500; }
 .tabs { display: flex; gap: 6px; }
 .tabs button { flex: 1; background: none; padding: 12px 0; color: var(--muted); font-weight: 500; font-size: 14px;
@@ -61,7 +96,7 @@ button { cursor: pointer; border: 0; }
 /* ahora canta */
 .now { margin: 16px 0 4px; padding: 14px 16px; border-radius: var(--radius); background: var(--golden-200);
   border: 1px solid var(--golden-300); }
-.now small { text-transform: uppercase; letter-spacing: .8px; font-size: 11px; color: var(--orange-700); font-weight: 600; }
+.now small { text-transform: uppercase; letter-spacing: .8px; font-size: 11px; color: var(--accent-text); font-weight: 600; }
 .now b { display: block; font-size: 18px; font-weight: 600; }
 
 /* buscador y chips */
@@ -82,12 +117,12 @@ button { cursor: pointer; border: 0; }
 .row .info { flex: 1; min-width: 0; }
 .row .t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row .a { color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.row .who { font-size: 13px; color: var(--orange-700); margin-top: 2px; font-weight: 500; }
-.row .tag { font-size: 12px; color: var(--orange-900); margin-top: 2px; font-weight: 500; }
+.row .who { font-size: 13px; color: var(--accent-text); margin-top: 2px; font-weight: 500; }
+.row .tag { font-size: 12px; color: var(--accent-text); margin-top: 2px; font-weight: 500; }
 .row .who a, .del { color: var(--red-500) !important; }
 .pos { width: 28px; text-align: center; font-weight: 700; color: var(--muted); font-size: 18px; flex: none; }
 .pos.top3 { color: var(--brand); }
-.btn { padding: 10px 18px; min-height: 40px; border-radius: 999px; background: var(--amber); color: var(--text);
+.btn { padding: 10px 18px; min-height: 40px; border-radius: 999px; background: var(--amber); color: var(--on-accent);
   font-weight: 600; flex: none; }
 .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--muted); }
 .btn.small { padding: 7px 14px; min-height: 0; font-size: 14px; }
@@ -119,7 +154,7 @@ button { cursor: pointer; border: 0; }
 .sheet .btn { width: 100%; height: 48px; padding: 0 16px; margin-top: 18px; font-size: 16px; }
 
 /* aviso (toast) */
-.toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 140%); z-index: 30; background: var(--text); color: #F7F7F6;
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 140%); z-index: 30; background: var(--toast-bg); color: var(--toast-text);
   padding: 12px 18px; border-radius: var(--radius-sm); font-weight: 600; font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.2);
   transition: transform .3s ease, opacity .3s ease; max-width: 90vw; text-align: center; opacity: 0; pointer-events: none; }
 .toast.show { transform: translate(-50%, 0); opacity: 1; }
@@ -136,7 +171,7 @@ button { cursor: pointer; border: 0; }
 .legend { display: flex; gap: 14px; flex-wrap: wrap; margin: 12px 0 0; font-size: 13px; color: var(--muted); }
 
 /* aviso personal "te toca" */
-.turn { margin: 16px 0 0; padding: 16px; border-radius: var(--radius); background: var(--amber); color: var(--text);
+.turn { margin: 16px 0 0; padding: 16px; border-radius: var(--radius); background: var(--amber); color: var(--on-accent);
   font-weight: 600; text-align: center; box-shadow: var(--shadow); animation: turn-pulse 1.6s ease-in-out infinite; }
 .turn b { display: block; font-size: 20px; margin-top: 2px; }
 .turn.me { background: var(--brand); color: #fff; }
