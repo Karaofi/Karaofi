@@ -83,8 +83,8 @@ let myName = localStorage.getItem('kname') || '';
 let sheetMode = null; // { kind: 'pick', song } | { kind: 'free' } | { kind: 'mic', song }
 
 function toast(msg) {
-  const t = $('toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600);
+  const box = $('toast'); box.textContent = msg; box.classList.add('show');
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => box.classList.remove('show'), 2600);
 }
 const ERRORS = { 'permission-denied': 'noSave', limit: 'limit', full: 'full', 'no-title': 'typeSong' };
 const fail = err => { console.error(err); toast(t(ERRORS[err.code] || 'oops')); };
@@ -125,12 +125,14 @@ function renderCatalog() {
 
 function songRow(s, i) {
   const pos = i === null ? '' : `<div class="pos ${i < 3 ? 'top3' : ''}">${i + 1}</div>`;
-  const mine = canDelete(s, uid) ? `<a href="#" data-del="${s.id}" class="del">${t('remove')}</a>` : '';
+  // Papelera roja junto al título para quitar tu propia canción (mientras nadie más la haya votado).
+  const mine = canDelete(s, uid) ? `<button type="button" class="del" data-del="${s.id}" aria-label="${t('remove')}" title="${t('remove')}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>` : '';
   const others = s.mics.filter(m => m !== uid).length;
   const who = s.mics.includes(uid) ? (others ? t('youAnd', others) : t('youIn')) : s.mics.length ? t('people', s.mics.length) : '';
-  const line = [who, mine].filter(Boolean).join(' · ');
+  const line = who;
   return `<div class="row ${i === null ? 'idea' : ''}">${pos}
-    <div class="info"><div class="t">${s.pinned ? `<span title="${t('pinned')}">📌</span> ` : ''}${esc(s.title)}</div><div class="a">${esc(s.artist || '')}</div>
+    <div class="info"><div class="t-row"><div class="t">${s.pinned ? `<span title="${t('pinned')}">📌</span> ` : ''}${esc(s.title)}</div>${mine}</div><div class="a">${esc(s.artist || '')}</div>
       ${line ? `<div class="who">${line}</div>` : ''}${links(s.title, s.artist)}</div>${pair(s)}</div>`;
 }
 
@@ -259,20 +261,21 @@ $('sheetBg').onclick = closeSheet;
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('sheet').classList.contains('open')) closeSheet(); });
 
 // ---------- eventos ----------
+// (el botón pulsado se llama «el»: «t» es la función de traducir)
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-pick],[data-vote],[data-mic],[data-del],[data-f],#dice');
-  if (!t) return;
+  const el = e.target.closest('[data-pick],[data-vote],[data-mic],[data-del],[data-f],#dice');
+  if (!el) return;
   e.preventDefault();
-  if (t.dataset.pick) {
-    const [title, artist] = t.dataset.pick.split('|');
+  if (el.dataset.pick) {
+    const [title, artist] = el.dataset.pick.split('|');
     openSheet({ kind: 'pick', song: { title, artist } });
-  } else if (t.dataset.vote) {
-    const s = findSong(t.dataset.vote);
+  } else if (el.dataset.vote) {
+    const s = findSong(el.dataset.vote);
     if (!s || !uid) return;
     const on = !s.votes.includes(uid);
     try { await setVoteMic(s, uid, { vote: on }); if (on) toast(t('voted')); } catch (err) { fail(err); }
-  } else if (t.dataset.mic) {
-    const s = findSong(t.dataset.mic);
+  } else if (el.dataset.mic) {
+    const s = findSong(el.dataset.mic);
     if (!s || !uid) return;
     if (s.mics.includes(uid)) {
       if (!confirm(t('unsignQ'))) return;
@@ -280,17 +283,17 @@ document.addEventListener('click', async e => {
     } else {
       try { await setVoteMic(s, uid, { mic: true, name: myName }); toast(t('signedUp')); } catch (err) { fail(err); }
     }
-  } else if (t.dataset.del) {
-    const s = findSong(t.dataset.del);
+  } else if (el.dataset.del) {
+    const s = findSong(el.dataset.del);
     if (!s || !confirm(t('delQ'))) return;
     try { await deleteMine(s, uid); } catch (err) { fail(err); }
-  } else if (t.id === 'dice') {
+  } else if (el.id === 'dice') {
     const pool = CATALOG.filter(([ti, a, tags]) => (!filter || tags.includes(filter)) && !inQueue(ti, a));
     if (!pool.length) return toast(t('allTaken'));
     const [title, artist] = pool[Math.floor(Math.random() * pool.length)];
     openSheet({ kind: 'pick', song: { title, artist } });
-  } else if ('f' in t.dataset) {
-    filter = t.dataset.f; renderChips(); renderCatalog();
+  } else if ('f' in el.dataset) {
+    filter = el.dataset.f; renderChips(); renderCatalog();
   }
 });
 

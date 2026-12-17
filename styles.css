@@ -137,7 +137,14 @@ button { cursor: pointer; border: 0; }
 .row .a { color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row .who { font-size: 13px; color: var(--accent-text); margin-top: 2px; font-weight: 500; }
 .row .tag { font-size: 12px; color: var(--accent-text); margin-top: 2px; font-weight: 500; }
-.row .who a, .del { color: var(--red-500) !important; }
+.row .who a { color: var(--red-500) !important; }
+/* papelera roja para quitar tu canción, a la derecha del título */
+.row .t-row { display: flex; align-items: center; gap: 4px; }
+.row .t-row .t { flex: 1; min-width: 0; }
+.row .del { flex: none; margin: -8px -6px -8px 0; width: 36px; height: 36px; border-radius: 999px; background: none; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--red-500); }
+.row .del svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.row .del:active { background: rgba(223, 35, 36, .12); transform: scale(.92); }
 .pos { width: 28px; text-align: center; font-weight: 700; color: var(--muted); font-size: 18px; flex: none; }
 .pos.top3 { color: var(--brand); }
 .btn { padding: 10px 18px; min-height: 40px; border-radius: 999px; background: var(--amber); color: var(--on-accent);
