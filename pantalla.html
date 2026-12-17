@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎤 Karaoke</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { overflow: hidden; }
+  .stage { display: grid; grid-template-columns: 1.4fr 1fr; gap: 4vw; height: 100vh; padding: 5vh 5vw; align-items: center; }
+  .label { text-transform: uppercase; letter-spacing: .3vw; color: #ffb3d1; font-weight: 800; font-size: 1.6vw; }
+  .song { font-size: 5vw; font-weight: 850; line-height: 1.05; margin: 1vh 0; letter-spacing: -.1vw; }
+  .artist { font-size: 2.4vw; color: var(--muted); }
+  .singer { font-size: 2.6vw; margin-top: 2vh; color: #c4b5fd; font-weight: 700; }
+  .next { margin-top: 6vh; }
+  .next ol { margin: 1.5vh 0 0; padding: 0; list-style: none; }
+  .next li { font-size: 2vw; padding: 1vh 0; border-bottom: 1px solid var(--line); display: flex; gap: 1.2vw; }
+  .next li span.v { margin-left: auto; color: var(--gold); font-weight: 800; }
+  .next li span.n { color: var(--muted); font-weight: 800; width: 2.5vw; }
+  .qrbox { background: #fff; border-radius: 2vw; padding: 2vw; text-align: center; color: #111; }
+  .qrbox svg { width: 100%; height: auto; display: block; }
+  .qrbox b { display: block; font-size: 2.4vw; margin-top: 1.2vw; }
+  .qrbox small { font-size: 1.3vw; color: #555; word-break: break-all; }
+  .next.ideas { margin-top: 4vh; opacity: .8; }
+  .next.ideas li { font-size: 1.6vw; }
+  .idle .song { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div id="left"></div>
+  <div class="qrbox">
+    <div id="qr"></div>
+    <b>📱 Escanea, pide y vota</b>
+    <small id="url"></small>
+  </div>
+</div>
+<script type="module">
+import { configured, notConfigured, watchSongs, guestUrl, qrSvg, esc } from './db.js';
+const $ = id => document.getElementById(id);
+
+function render(s) {
+  const n = s.nowPlaying;
+  const head = n
+    ? `<div class="label">🔴 Cantando ahora</div><div class="song">${esc(n.title)}</div><div class="artist">${esc(n.artist || '')}</div>
+       <div class="singer">🎤 ${(n.mics || []).length > 1 ? (n.mics.length + ' valientes') : 'Un valiente'} al micro</div>`
+    : `<div class="idle"><div class="label">Karaoke de la ofi</div><div class="song">¿Quién se anima? 🎤</div>
+       <div class="artist">Pide tu canción con el QR y vota las que más te gusten</div></div>`;
+  const next = s.lineup.slice(0, 5);
+  const ideas = s.ideas.slice(0, 3);
+  $('left').innerHTML = head + (next.length ? `<div class="next"><div class="label">Siguientes</div><ol>${next.map((q, i) =>
+    `<li><span class="n">${i + 1}</span><span>${esc(q.title)} <span class="muted">· ${esc(q.artist || '')}</span></span><span class="v">👍 ${q.votes.length}</span></li>`).join('')}</ol></div>` : '')
+    + (ideas.length ? `<div class="next ideas"><div class="label">💡 ¿Quién se anima a cantar…?</div><ol>${ideas.map(q =>
+      `<li><span class="n">🎤</span><span>${esc(q.title)} <span class="muted">· ${esc(q.artist || '')}</span></span><span class="v">👍 ${q.votes.length}</span></li>`).join('')}</ol></div>` : '');
+}
+
+if (!configured) notConfigured();
+else {
+  $('qr').innerHTML = qrSvg(guestUrl());
+  $('url').textContent = guestUrl();
+  render({ lineup: [], ideas: [], nowPlaying: null });
+  watchSongs(s => s && render(s));
+}
+</script>
+</body>
+</html>

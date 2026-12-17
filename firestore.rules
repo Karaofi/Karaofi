@@ -1,0 +1,70 @@
+rules_version = '2';
+// Reglas del karaoke. Pégalas en: Firestore Database → Reglas → Publicar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function ownerPath() { return /databases/$(database)/documents/config/owner; }
+    function isHost() {
+      return signedIn() && exists(ownerPath()) && get(ownerPath()).data.uid == request.auth.uid;
+    }
+    function text(v, max) { return v is string && v.size() <= max; }
+    function songPath(id) { return /databases/$(database)/documents/songs/$(id); }
+
+    // La lista 'f' (votes = 👍, mics = 🎤) solo cambia en TU uid: lo añade si no estaba o lo quita si estaba.
+    function toggledOwn(f) {
+      let before = resource.data[f];
+      let after = request.resource.data[f];
+      let me = request.auth.uid;
+      return (!(me in before) && after.size() == before.size() + 1 && after.toSet() == before.toSet().union([me].toSet()))
+          || ((me in before) && after.size() == before.size() - 1 && after.toSet() == before.toSet().difference([me].toSet()));
+    }
+
+    // Quién es el presentador: lo reclama una sola vez una cuenta de Google.
+    match /config/owner {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid;
+    }
+
+    match /songs/{id} {
+      allow read: if true;
+
+      // Proponer canción: con tu 👍, y con tu 🎤 si la quieres cantar. Ni fijada ni sonando.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['title', 'artist', 'key', 'by', 'votes', 'mics', 'createdAt', 'pinned', 'status'])
+        && text(request.resource.data.title, 80) && request.resource.data.title.size() > 0
+        && text(request.resource.data.artist, 80)
+        && text(request.resource.data.key, 170)
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.votes == [request.auth.uid]
+        && (request.resource.data.mics == [] || request.resource.data.mics == [request.auth.uid])
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.pinned == false
+        && request.resource.data.status == 'queue';
+
+      // Votar 👍 / apuntarse 🎤: solo tu propio uid. El presentador puede cambiar lo que quiera.
+      allow update: if isHost() || (signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes', 'mics'])
+        && (!('votes' in request.resource.data.diff(resource.data).affectedKeys()) || toggledOwn('votes'))
+        && (!('mics' in request.resource.data.diff(resource.data).affectedKeys()) || toggledOwn('mics')));
+
+      // Quitar: el presentador, o quien la propuso si sigue en cola y nadie más la ha votado ni se ha apuntado.
+      allow delete: if isHost()
+        || (signedIn() && resource.data.by == request.auth.uid && resource.data.status == 'queue'
+            && resource.data.votes.toSet().difference([request.auth.uid].toSet()).size() == 0
+            && resource.data.mics.toSet().difference([request.auth.uid].toSet()).size() == 0);
+
+      // Nombre de cada cantante (un documento por persona): solo lo ven el presentador y esa persona.
+      match /singers/{uid} {
+        allow read: if isHost() || (signedIn() && request.auth.uid == uid);
+        allow create, update: if signedIn() && request.auth.uid == uid
+          && (uid in getAfter(songPath(id)).data.mics)
+          && request.resource.data.keys().hasOnly(['name'])
+          && text(request.resource.data.name, 60) && request.resource.data.name.size() > 0;
+        allow delete: if isHost() || (signedIn() && request.auth.uid == uid);
+      }
+    }
+  }
+}

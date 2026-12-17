@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>🎤 Karaoke de la ofi</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>🎤 Karaoke</h1>
+      <button class="me" id="meBtn" hidden></button>
+    </div>
+    <nav class="tabs">
+      <button id="tabPick" class="on">Elegir canción</button>
+      <button id="tabQueue">Lista y votos <span class="badge" id="qCount">0</span></button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="now"></div>
+
+  <section id="pick">
+    <input class="search" id="search" type="search" placeholder="🔎 Busca canción o artista" autocomplete="off">
+    <div class="chips" id="chips"></div>
+    <div class="list" id="catalog"></div>
+    <button class="other" id="otherBtn">✍️ ¿No está la tuya? Escríbela</button>
+  </section>
+
+  <section id="queue" hidden>
+    <div class="legend"><span>👍 = me gusta</span><span>🎤 = me apunto a cantarla</span></div>
+    <h3 class="section-title">🎤 Lista para cantar</h3>
+    <p class="section-help">Las más votadas 👍 suenan antes.</p>
+    <div class="list" id="lineupList"></div>
+    <h3 class="section-title">💡 Ideas: ¿quién se anima?</h3>
+    <p class="section-help">Gustan, pero nadie se ha apuntado a cantarlas. Pulsa 🎤 y entran en la lista.</p>
+    <div class="list" id="ideaList"></div>
+  </section>
+</main>
+
+<div class="sheet-bg" id="sheetBg"></div>
+<form class="sheet" id="sheet" autocomplete="off">
+  <div class="grab"></div>
+  <div id="sheetSong"></div>
+  <div id="freeFields" hidden>
+    <h2>Escribe tu canción</h2>
+    <label for="fTitle">Canción</label>
+    <input type="text" id="fTitle" maxlength="80" placeholder="Ej.: Corazón contento">
+    <label for="fArtist">Artista (opcional)</label>
+    <input type="text" id="fArtist" maxlength="80" placeholder="Ej.: Marisol">
+  </div>
+  <label for="fName">Tu nombre</label>
+  <input type="text" id="fName" maxlength="60" placeholder="Ej.: Laura">
+  <div class="hint">🔒 Solo lo ve el presentador, para llamarte cuando te toque.</div>
+  <button class="btn" type="submit" id="singBtn" value="sing">🎤 ¡La canto yo!</button>
+  <button class="btn ghost" type="submit" id="likeBtn" value="like">👍 Solo me gusta, que la cante otro</button>
+</form>
+
+<div class="toast" id="toast"></div>
+
+<script src="catalog.js"></script>
+<script type="module">
+import { configured, notConfigured, guestSession, watchSongs, requestSong, setVoteMic, canDelete, deleteMine, esc, norm } from './db.js';
+const $ = id => document.getElementById(id);
+
+const FILTERS = [
+  ['', 'Todas'], ['f', '🔥 Para animar'], ['e', '🇪🇸 En español'], ['i', '🌍 Internacional'],
+  ['d', '👯 A dúo'], ['r', '🎸 Rock'], ['b', '💔 Baladas'],
+];
+let filter = '', query = '', uid = '', state = { lineup: [], ideas: [], nowPlaying: null, all: [] };
+let myName = localStorage.getItem('kname') || '';
+let sheetMode = null; // { kind: 'pick', song } | { kind: 'free' } | { kind: 'mic', song }
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+const fail = err => { console.error(err); toast(err.code === 'permission-denied' ? 'No se ha podido guardar 😕' : (err.message || 'Algo ha fallado')); };
+const queued = () => [...state.lineup, ...state.ideas];
+const findSong = id => queued().find(s => s.id === id);
+
+// ---------- pintado ----------
+function renderChips() {
+  $('chips').innerHTML = FILTERS.map(([k, l]) => `<button class="chip ${k === filter ? 'on' : ''}" data-f="${k}">${l}</button>`).join('')
+    + `<button class="chip dice" id="dice">🎲 Sorpréndeme</button>`;
+}
+const inQueue = (title, artist) => queued().find(s => s.key === norm(title + ' ' + artist).slice(0, 170));
+const pair = s => `<div class="pair">
+  <button class="vote ${s.votes.includes(uid) ? 'on' : ''}" data-vote="${s.id}" aria-label="Me gusta"><span class="ic">👍</span>${s.votes.length}</button>
+  <button class="vote mic ${s.mics.includes(uid) ? 'on' : ''}" data-mic="${s.id}" aria-label="Me apunto a cantarla"><span class="ic">🎤</span>${s.mics.length}</button>
+</div>`;
+
+function renderCatalog() {
+  const q = norm(query);
+  const items = CATALOG.filter(([t, a, tags]) => (!filter || tags.includes(filter)) && (!q || norm(t + ' ' + a).includes(q)));
+  if (!items.length) {
+    $('catalog').innerHTML = `<div class="empty">No la tenemos en la lista… ¡pero puedes escribirla abajo! 👇</div>`;
+    return;
+  }
+  $('catalog').innerHTML = items.map(([t, a]) => {
+    const s = inQueue(t, a);
+    const tag = !s ? '' : s.mics.length ? '<div class="tag">Ya está en la lista</div>' : '<div class="tag">💡 Idea: nadie la canta aún</div>';
+    return `<div class="row"><div class="info"><div class="t">${esc(t)}</div><div class="a">${esc(a)}</div>${tag}</div>
+      ${s ? pair(s) : `<button class="btn small" data-pick="${esc(t)}|${esc(a)}">Pedir</button>`}</div>`;
+  }).join('');
+}
+
+function songRow(s, i) {
+  const pos = i === null ? '' : `<div class="pos ${i < 3 ? 'top3' : ''}">${i + 1}</div>`;
+  const mine = canDelete(s, uid) ? `<a href="#" data-del="${s.id}" style="color:#f87171">quitar</a>` : '';
+  const who = s.mics.includes(uid) ? '🎤 Te has apuntado' : s.mics.length ? `🎤 ${s.mics.length} ${s.mics.length > 1 ? 'personas' : 'persona'}` : '';
+  const line = [who, mine].filter(Boolean).join(' · ');
+  return `<div class="row ${i === null ? 'idea' : ''}">${pos}
+    <div class="info"><div class="t">${esc(s.title)}</div><div class="a">${esc(s.artist || '')}</div>
+      ${line ? `<div class="who">${line}</div>` : ''}</div>${pair(s)}</div>`;
+}
+
+function renderQueue() {
+  $('qCount').textContent = state.lineup.length;
+  $('lineupList').innerHTML = state.lineup.length ? state.lineup.map((s, i) => songRow(s, i)).join('')
+    : `<div class="empty" style="padding:20px">Nadie se ha apuntado todavía.<br>¡Pide una canción y pulsa “La canto yo”! 🎶</div>`;
+  $('ideaList').innerHTML = state.ideas.length ? state.ideas.map(s => songRow(s, null)).join('')
+    : `<div class="empty" style="padding:20px">No hay ideas pendientes.</div>`;
+}
+
+function renderNow() {
+  const n = state.nowPlaying;
+  $('now').innerHTML = n ? `<div class="now"><small>🔴 Cantando ahora</small><b>${esc(n.title)}</b>
+    <span class="muted">${esc(n.artist || '')}</span></div>` : '';
+}
+
+function render() {
+  renderNow(); renderQueue(); renderCatalog();
+  $('meBtn').hidden = !myName; $('meBtn').textContent = '👤 ' + myName;
+}
+
+// ---------- hoja ----------
+function openSheet(mode) {
+  sheetMode = mode;
+  const free = mode.kind === 'free', mic = mode.kind === 'mic';
+  $('freeFields').hidden = !free;
+  $('sheetSong').innerHTML = free ? '' : `<h2>${esc(mode.song.title)}</h2><div class="muted">${esc(mode.song.artist || '')}</div>`;
+  $('likeBtn').hidden = mic;
+  $('singBtn').textContent = mic ? '🎤 Apuntarme a cantarla' : '🎤 ¡La canto yo!';
+  $('fName').value = myName;
+  $('sheetBg').style.display = 'block';
+  requestAnimationFrame(() => $('sheet').classList.add('open'));
+  setTimeout(() => (free ? $('fTitle') : (myName ? null : $('fName')))?.focus(), 250);
+}
+function closeSheet() {
+  $('sheet').classList.remove('open');
+  setTimeout(() => $('sheetBg').style.display = 'none', 220);
+}
+
+$('sheet').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!uid) return toast('Conectando… prueba en un segundo');
+  const sing = (e.submitter || $('singBtn')).value === 'sing';
+  const name = $('fName').value.trim();
+  if (sing && !name) { $('fName').focus(); return toast('Dinos tu nombre para llamarte 🙂'); }
+  if (name) { myName = name; localStorage.setItem('kname', name); }
+  $('singBtn').disabled = $('likeBtn').disabled = true;
+  try {
+    if (sheetMode.kind === 'mic') {
+      await setVoteMic(sheetMode.song, uid, { mic: true, name });
+      toast('🎤 ¡Apuntado! Te llamaremos cuando te toque');
+    } else {
+      const song = sheetMode.kind === 'free' ? { title: $('fTitle').value.trim(), artist: $('fArtist').value.trim() } : sheetMode.song;
+      if (!song.title) { $('fTitle').focus(); throw new Error('Escribe la canción'); }
+      const r = await requestSong({ ...song, sing, name }, state.all, uid);
+      $('fTitle').value = ''; $('fArtist').value = '';
+      toast(r.duplicate ? (sing ? '¡Ya estaba! Te hemos apuntado a cantarla 🎤' : '¡Ya estaba! Te hemos sumado un 👍')
+        : sing ? '🎤 ¡Apuntado! Te llamaremos cuando te toque' : '👍 ¡Propuesta! A ver quién se anima a cantarla');
+    }
+    closeSheet();
+  } catch (err) { fail(err); }
+  $('singBtn').disabled = $('likeBtn').disabled = false;
+});
+$('sheetBg').onclick = closeSheet;
+
+// ---------- eventos ----------
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-pick],[data-vote],[data-mic],[data-del],[data-f],#dice');
+  if (!t) return;
+  e.preventDefault();
+  if (t.dataset.pick) {
+    const [title, artist] = t.dataset.pick.split('|');
+    openSheet({ kind: 'pick', song: { title, artist } });
+  } else if (t.dataset.vote) {
+    const s = findSong(t.dataset.vote);
+    if (!s || !uid) return;
+    const on = !s.votes.includes(uid);
+    try { await setVoteMic(s, uid, { vote: on }); if (on) toast('👍 ¡Voto registrado!'); } catch (err) { fail(err); }
+  } else if (t.dataset.mic) {
+    const s = findSong(t.dataset.mic);
+    if (!s || !uid) return;
+    if (s.mics.includes(uid)) {
+      if (!confirm('¿Te desapuntas de cantar esta canción?')) return;
+      try { await setVoteMic(s, uid, { mic: false }); toast('Te has desapuntado'); } catch (err) { fail(err); }
+    } else if (!myName) openSheet({ kind: 'mic', song: s });
+    else {
+      try { await setVoteMic(s, uid, { mic: true, name: myName }); toast('🎤 ¡Apuntado! Te llamaremos cuando te toque'); } catch (err) { fail(err); }
+    }
+  } else if (t.dataset.del) {
+    const s = findSong(t.dataset.del);
+    if (!s || !confirm('¿Quitar tu canción?')) return;
+    try { await deleteMine(s, uid); } catch (err) { fail(err); }
+  } else if (t.id === 'dice') {
+    const pool = CATALOG.filter(([ti, a, tags]) => (!filter || tags.includes(filter)) && !inQueue(ti, a));
+    const [title, artist] = pool[Math.floor(Math.random() * pool.length)] || CATALOG[0];
+    openSheet({ kind: 'pick', song: { title, artist } });
+  } else if ('f' in t.dataset) {
+    filter = t.dataset.f; renderChips(); renderCatalog();
+  }
+});
+
+$('search').addEventListener('input', e => { query = e.target.value; renderCatalog(); });
+$('otherBtn').onclick = () => openSheet({ kind: 'free' });
+$('meBtn').onclick = () => {
+  const n = prompt('¿Cómo te llamas? (solo lo ve el presentador)', myName);
+  if (n !== null && n.trim()) { myName = n.trim(); localStorage.setItem('kname', myName); render(); }
+};
+function showTab(q) {
+  $('tabQueue').classList.toggle('on', q); $('tabPick').classList.toggle('on', !q);
+  $('queue').hidden = !q; $('pick').hidden = q; window.scrollTo(0, 0);
+}
+$('tabPick').onclick = () => showTab(false);
+$('tabQueue').onclick = () => showTab(true);
+
+if (!configured) notConfigured();
+else {
+  renderChips(); render();
+  guestSession().then(u => { uid = u.uid; render(); }).catch(err => { console.error(err); toast('No se ha podido conectar 😕'); });
+  watchSongs(s => { if (s) { state = s; render(); } });
+}
+</script>
+</body>
+</html>

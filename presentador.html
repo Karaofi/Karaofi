@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>🎛️ Panel del karaoke</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .grid { display: grid; grid-template-columns: 1fr 300px; gap: 20px; max-width: 1200px; margin: 0 auto; padding: 20px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  h1 { margin: 0 0 4px; font-size: 24px; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 24px 0 8px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+  .nowbig { padding: 18px; border-radius: var(--radius); background: linear-gradient(120deg, #ff3d8b33, #8b5cf633);
+    border: 1px solid #ff3d8b55; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .nowbig .info { flex: 1; min-width: 200px; }
+  .nowbig b { font-size: 22px; display: block; }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .votes { flex: none; min-width: 52px; text-align: center; font-weight: 800; color: var(--gold); }
+  .row.next { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .yt { background: #ff0000; color: #fff; text-decoration: none; }
+  .qr { background: #fff; border-radius: 12px; padding: 10px; }
+  .qr svg { width: 100%; height: auto; display: block; }
+  .url { font-family: ui-monospace, monospace; font-size: 14px; word-break: break-all; margin-top: 8px; }
+  .help li { margin-bottom: 6px; color: var(--muted); font-size: 14px; }
+  .pin { color: var(--gold); }
+  .row.idea { opacity: .75; border-style: dashed; }
+  .mics { color: #c4b5fd; }
+  .gate { max-width: 520px; margin: 80px auto; padding: 0 20px; text-align: center; }
+  .gate .btn { margin-top: 16px; }
+  a.btn { text-decoration: none; text-align: center; }
+</style>
+</head>
+<body>
+<div id="gate" class="gate"><h1>🎛️ Panel del karaoke</h1><p class="muted">Cargando…</p></div>
+
+<div id="app" class="grid" hidden>
+  <main>
+    <h1>🎛️ Panel del karaoke</h1>
+    <div class="muted" id="stats"></div>
+
+    <h2>Cantando ahora</h2>
+    <div id="now"></div>
+
+    <h2>🎤 Lista para cantar (por votos)</h2>
+    <div class="list" id="queue"></div>
+
+    <h2>💡 Ideas sin cantante</h2>
+    <div class="muted" style="font-size:14px;margin:-4px 0 8px">Tienen 👍 pero nadie se ha apuntado. No entran en la lista hasta que alguien pulse 🎤.</div>
+    <div class="list" id="ideas"></div>
+  </main>
+
+  <aside>
+    <div class="card">
+      <div class="qr" id="qr"></div>
+      <div class="url" id="url"></div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <a class="btn ghost small" href="pantalla.html" target="_blank" style="flex:1">📺 Pantalla grande</a>
+        <button class="btn ghost small" id="dlQr" style="flex:1">⬇️ QR</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <b>Cómo va</b>
+      <ul class="help" style="padding-left:18px;margin:10px 0 0">
+        <li>La primera de la cola (marcada) es la siguiente.</li>
+        <li><b>YouTube</b> abre la búsqueda “… karaoke” en otra pestaña: déjala preparada mientras alguien canta.</li>
+        <li><b>▶ Cantar</b> la pasa a “Cantando ahora”.</li>
+        <li><b>📌</b> fija una canción arriba del todo aunque tenga menos votos.</li>
+      </ul>
+      <button class="btn ghost small" id="reset" style="margin-top:12px;width:100%">🧹 Vaciar todo (nueva sesión)</button>
+      <button class="btn ghost small" id="out" style="margin-top:8px;width:100%">Cerrar sesión</button>
+    </div>
+  </aside>
+</div>
+
+<script type="module">
+import { configured, notConfigured, onUser, googleLogin, logout, hostStatus, claimHost, watchSongs,
+  hostAction, singerNames, guestUrl, qrSvg, esc } from './db.js';
+const $ = id => document.getElementById(id);
+const ytUrl = s => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`${s.title} ${s.artist || ''} karaoke`);
+let state = null, unwatch = null;
+const names = {}; // id → { sig, list }: nombres de quien canta (solo los ve el presentador)
+
+function gate(html) { $('app').hidden = true; $('gate').hidden = false; $('gate').innerHTML = `<h1>🎛️ Panel del karaoke</h1>${html}`; }
+
+async function enter(user) {
+  if (unwatch) { unwatch(); unwatch = null; }
+  if (!user || user.isAnonymous) {
+    return gate(`<p class="muted">Entra con tu cuenta de Google para gestionar la cola.</p>
+      <button class="btn" id="login">Entrar con Google</button>`);
+  }
+  let status;
+  try { status = await hostStatus(user.uid); } catch (e) { console.error(e); return gate(`<p class="muted">No se ha podido conectar con Firebase.</p>`); }
+  if (status === 'unclaimed') {
+    return gate(`<p>Todavía nadie gestiona este karaoke.</p><p class="muted">Pulsa el botón para que <b>${esc(user.email || 'esta cuenta')}</b> quede como presentador. Solo se puede hacer una vez.</p>
+      <button class="btn" id="claim">Soy el presentador</button>`);
+  }
+  if (status === 'other') {
+    return gate(`<p>🔒 Este panel es de otra persona.</p><p class="muted">Has entrado como ${esc(user.email || '')}.</p>
+      <button class="btn ghost" id="logout2">Cambiar de cuenta</button>`);
+  }
+  $('gate').hidden = true; $('app').hidden = false;
+  $('url').textContent = guestUrl();
+  $('qr').innerHTML = qrSvg(guestUrl());
+  unwatch = watchSongs(s => { if (s) { state = s; render(); loadNames(); } }, { all: true });
+}
+
+async function loadNames() {
+  const todo = state.all.filter(s => s.status !== 'played' && (s.mics || []).length && names[s.id]?.sig !== s.mics.join());
+  for (const s of todo) {
+    names[s.id] = { sig: s.mics.join(), list: names[s.id]?.list || [] };
+    try { names[s.id].list = await singerNames(s.id); } catch (e) { console.error(e); }
+  }
+  if (todo.length) render();
+}
+
+function who(s) {
+  const n = (s.mics || []).length;
+  if (!n) return '<span class="muted">Nadie se ha apuntado</span>';
+  const list = names[s.id]?.list || [];
+  return `<span class="mics">🎤 ${list.length ? list.map(esc).join(', ') : n + (n > 1 ? ' personas' : ' persona')}</span>`;
+}
+
+function render() {
+  const played = state.all.filter(s => s.status === 'played').length;
+  const singers = state.lineup.reduce((n, s) => n + s.mics.length, 0);
+  $('stats').textContent = `${state.lineup.length} para cantar · ${state.ideas.length} ideas · ${singers} apuntados · ${played} cantadas`;
+
+  const n = state.nowPlaying;
+  $('now').innerHTML = n ? `<div class="nowbig">
+      <div class="info"><b>${esc(n.title)}</b><span class="muted">${esc(n.artist || '')}</span><div style="margin-top:4px">${who(n)}</div></div>
+      <a class="btn small yt" href="${ytUrl(n)}" target="karaokeYT">YouTube</a>
+      <button class="btn small ghost" data-a="finish">✓ Terminada</button></div>`
+    : `<div class="card muted">Nadie cantando. Pulsa <b>▶ Cantar</b> en la siguiente canción.</div>`;
+
+  const row = (s, i, idea) => `
+    <div class="row ${i === 0 && !idea ? 'next' : ''} ${idea ? 'idea' : ''}">
+      <div class="votes">👍 ${s.votes.length}</div>
+      <div class="info">
+        <div class="t">${s.pinned ? '<span class="pin">📌</span> ' : ''}${i === 0 && !idea ? '⏭️ ' : ''}${esc(s.title)}</div>
+        <div class="a">${esc(s.artist || '')}</div>
+        <div class="who">${who(s)}</div>
+      </div>
+      <div class="actions">
+        <a class="btn small yt" href="${ytUrl(s)}" target="karaokeYT">YouTube</a>
+        ${idea ? '' : `<button class="btn small" data-a="play" data-id="${s.id}">▶ Cantar</button>
+        <button class="btn small ghost" data-a="pin" data-id="${s.id}" title="Fijar arriba">📌</button>`}
+        <button class="btn small ghost" data-a="delete" data-id="${s.id}" title="Quitar">🗑</button>
+      </div>
+    </div>`;
+  $('queue').innerHTML = state.lineup.length ? state.lineup.map((s, i) => row(s, i, false)).join('')
+    : `<div class="empty">Nadie se ha apuntado a cantar todavía. Comparte el enlace o el QR 😉</div>`;
+  $('ideas').innerHTML = state.ideas.length ? state.ideas.map((s, i) => row(s, i, true)).join('')
+    : `<div class="card muted">No hay ideas pendientes.</div>`;
+}
+
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-a],#login,#claim,#logout2,#out,#reset,#dlQr');
+  if (!t) return;
+  try {
+    if (t.id === 'login') await googleLogin();
+    else if (t.id === 'claim') { await claimHost(onUser.current.uid); enter(onUser.current); }
+    else if (t.id === 'logout2' || t.id === 'out') await logout();
+    else if (t.id === 'reset') { if (confirm('¿Vaciar la cola, los votos y el historial?')) await hostAction('reset', null, state.all); }
+    else if (t.id === 'dlQr') {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([qrSvg(guestUrl())], { type: 'image/svg+xml' }));
+      a.download = 'karaoke-qr.svg'; a.click();
+    } else {
+      const song = state.all.find(s => s.id === t.dataset.id);
+      if (t.dataset.a === 'delete' && !confirm('¿Quitar esta canción de la cola?')) return;
+      await hostAction(t.dataset.a, song, state.all);
+    }
+  } catch (err) {
+    console.error(err);
+    if (err.code !== 'auth/popup-closed-by-user') alert('No se ha podido: ' + (err.code || err.message));
+  }
+});
+
+if (!configured) notConfigured();
+else onUser(u => { onUser.current = u; enter(u); });
+</script>
+</body>
+</html>
