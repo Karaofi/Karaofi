@@ -4,6 +4,7 @@
 (function () {
   var KEY = 'theme';
   var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  var labels = { dark: 'Cambiar a modo oscuro', light: 'Cambiar a modo claro' };
   function saved() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function current() { var s = saved(); return s === 'dark' || s === 'light' ? s : (mq.matches ? 'dark' : 'light'); }
   function apply() {
@@ -12,11 +13,13 @@
     document.querySelectorAll('.theme-switch').forEach(function (b) {
       var dark = t === 'dark';
       b.textContent = dark ? '☀️' : '🌙';
-      b.title = dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+      b.title = dark ? labels.light : labels.dark;
       b.setAttribute('aria-label', b.title);
     });
   }
   apply();
+  // La página de invitados lo traduce al idioma elegido.
+  window.themeLabels = function (l) { labels = l; apply(); };
   if (mq.addEventListener) mq.addEventListener('change', apply);
   document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.theme-switch').forEach(function (b) {

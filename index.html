@@ -6,18 +6,23 @@
 <title>🎤 El after de la ofi</title>
 <link rel="stylesheet" href="styles.css">
 <script src="theme.js"></script>
+<link rel="modulepreload" href="i18n.js">
 </head>
 <body>
 <header class="top">
   <div class="wrap">
     <div class="brand">
-      <div><h1>🎤 El after de la ofi</h1><p class="subtitle">Mira quién canta y busca canciones</p></div>
+      <div><h1>🎤 El after de la ofi</h1><p class="subtitle" data-t="sub">Mira quién canta y busca canciones</p></div>
       <button class="me" id="meBtn" hidden></button>
+      <div class="lang" id="lang">
+        <button type="button" class="lang-btn" id="langBtn" aria-haspopup="true" aria-expanded="false"></button>
+        <div class="lang-menu" id="langMenu" role="menu" hidden></div>
+      </div>
       <button type="button" class="theme-switch" aria-label="Cambiar tema">🌙</button>
     </div>
     <nav class="tabs">
-      <button id="tabQueue" class="on">Lista y votos <span class="badge" id="qCount">0</span></button>
-      <button id="tabPick">Elegir canción</button>
+      <button id="tabQueue" class="on"><span data-t="tabQueue">Lista y votos</span> <span class="badge" id="qCount">0</span></button>
+      <button id="tabPick" data-t="tabPick">Elegir canción</button>
     </nav>
   </div>
 </header>
@@ -26,21 +31,21 @@
   <div id="now"></div>
 
   <section id="pick" hidden>
-    <input class="search" id="search" type="search" enterkeyhint="search" placeholder="🔎 Busca canción o artista" autocomplete="off">
+    <input class="search" id="search" type="search" enterkeyhint="search" data-t-ph="search" placeholder="🔎 Busca canción o artista" autocomplete="off">
     <div class="chips" id="chips"></div>
     <div class="list" id="catalog"></div>
-    <button class="other" id="otherBtn">✍️ ¿No está la tuya? Escríbela</button>
+    <button class="other" id="otherBtn" data-t="other">✍️ ¿No está la tuya? Escríbela</button>
   </section>
 
   <section id="queue">
-    <p class="intro">Vota tus favoritas con 👍: no hace falta registrarse ni cantar.</p>
-    <button class="btn" id="goPick" style="width:100%;height:48px;margin-top:16px">➕ Pedir una canción</button>
-    <div class="legend"><span>👍 = me gusta</span><span>🎤 = me apunto (solo o en grupo)</span></div>
-    <h3 class="section-title">🎤 Lista para cantar</h3>
-    <p class="section-help">Las más votadas 👍 suenan antes.</p>
+    <p class="intro" data-t="intro">Vota tus favoritas con 👍: no hace falta registrarse ni cantar.</p>
+    <button class="btn" id="goPick" data-t="goPick" style="width:100%;height:48px;margin-top:16px">➕ Pedir una canción</button>
+    <div class="legend"><span data-t="legLike">👍 = me gusta</span><span data-t="legMic">🎤 = me apunto (solo o en grupo)</span></div>
+    <h3 class="section-title" data-t="lineupT">🎤 Lista para cantar</h3>
+    <p class="section-help" data-t="lineupH">Las más votadas 👍 suenan antes.</p>
     <div class="list" id="lineupList"></div>
-    <h3 class="section-title">💡 Propuestas</h3>
-    <p class="section-help">Gustan a la gente. Si te apetece cantar alguna, pulsa 🎤.</p>
+    <h3 class="section-title" data-t="ideasT">💡 Propuestas</h3>
+    <p class="section-help" data-t="ideasH">Gustan a la gente. Si te apetece cantar alguna, pulsa 🎤.</p>
     <div class="list" id="ideaList"></div>
   </section>
 </main>
@@ -50,18 +55,18 @@
   <div class="grab-zone" aria-hidden="true"><div class="grab"></div></div>
   <div id="sheetSong"></div>
   <div id="freeFields" hidden>
-    <h2>Escribe tu canción</h2>
-    <label for="fTitle">Canción</label>
-    <input type="text" id="fTitle" maxlength="80" enterkeyhint="next" placeholder="Ej.: Corazón contento">
-    <label for="fArtist">Artista (opcional)</label>
-    <input type="text" id="fArtist" maxlength="80" enterkeyhint="next" placeholder="Ej.: Marisol">
+    <h2 data-t="freeH">Escribe tu canción</h2>
+    <label for="fTitle" data-t="fTitle">Canción</label>
+    <input type="text" id="fTitle" maxlength="80" enterkeyhint="next" data-t-ph="fTitlePh" placeholder="Ej.: Corazón contento">
+    <label for="fArtist" data-t="fArtist">Artista (opcional)</label>
+    <input type="text" id="fArtist" maxlength="80" enterkeyhint="next" data-t-ph="fArtistPh" placeholder="Ej.: Marisol">
   </div>
-  <label for="fName">Tu nombre o apodo <span class="opt">(opcional)</span></label>
-  <input type="text" id="fName" maxlength="60" enterkeyhint="done" placeholder="Puedes dejarlo en blanco">
-  <div class="hint">🔒 Nadie más lo verá. Sin nombre también vale: te avisaremos aquí, en tu móvil, cuando te toque.</div>
-  <div class="hint">🎶 Si alguien más pulsa 🎤, la cantáis juntos. Nadie sabrá que te has apuntado hasta que suene.</div>
-  <button class="btn" type="submit" id="singBtn" value="sing">🎤 Me apunto a cantarla</button>
-  <button class="btn ghost" type="submit" id="likeBtn" value="like">👍 Solo la propongo</button>
+  <label for="fName"><span data-t="name">Tu nombre o apodo</span> <span class="opt" data-t="opt">(opcional)</span></label>
+  <input type="text" id="fName" maxlength="60" enterkeyhint="done" data-t-ph="namePh" placeholder="Puedes dejarlo en blanco">
+  <div class="hint" data-t="hint1">🔒 Nadie más lo verá. Sin nombre también vale: te avisaremos aquí, en tu móvil, cuando te toque.</div>
+  <div class="hint" data-t="hint2">🎶 Si alguien más pulsa 🎤, la cantáis juntos. Nadie sabrá que te has apuntado hasta que suene.</div>
+  <button class="btn" type="submit" id="singBtn" value="sing" data-t="sing">🎤 Me apunto a cantarla</button>
+  <button class="btn ghost" type="submit" id="likeBtn" value="like" data-t="like">👍 Solo la propongo</button>
 </form>
 
 <div class="toast" id="toast"></div>
@@ -69,12 +74,10 @@
 <script src="catalog.js"></script>
 <script type="module">
 import { configured, notConfigured, guestSession, watchSongs, requestSong, setVoteMic, canDelete, deleteMine, esc, norm } from './db.js';
+import { LANGS, flag, lang, t, setLang, applyStatic } from './i18n.js';
 const $ = id => document.getElementById(id);
 
-const FILTERS = [
-  ['', 'Todas'], ['f', '🔥 Para animar'], ['n', '🆕 Actuales'], ['e', '🗣️ En español'], ['i', '🌍 Internacional'], ['c', '🕺 Clásicos'],
-  ['d', '👯 A dúo'], ['r', '🎸 Rock'], ['b', '💔 Baladas'],
-];
+const FILTERS = ['', 'f', 'n', 'e', 'i', 'c', 'd', 'r', 'b'];
 let filter = '', query = '', uid = '', state = { lineup: [], ideas: [], nowPlaying: null, all: [] };
 let myName = localStorage.getItem('kname') || '';
 let sheetMode = null; // { kind: 'pick', song } | { kind: 'free' } | { kind: 'mic', song }
@@ -83,79 +86,81 @@ function toast(msg) {
   const t = $('toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600);
 }
-const fail = err => { console.error(err); toast(err.code === 'permission-denied' ? 'No se ha podido guardar 😕' : (err.message || 'Algo ha fallado')); };
+const ERRORS = { 'permission-denied': 'noSave', limit: 'limit', full: 'full', 'no-title': 'typeSong' };
+const fail = err => { console.error(err); toast(t(ERRORS[err.code] || 'oops')); };
 const queued = () => [...state.lineup, ...state.ideas];
 const findSong = id => queued().find(s => s.id === id);
 
 // ---------- pintado ----------
 function renderChips() {
-  $('chips').innerHTML = FILTERS.map(([k, l]) => `<button class="chip ${k === filter ? 'on' : ''}" data-f="${k}">${l}</button>`).join('')
-    + `<button class="chip dice" id="dice">🎲 Sorpréndeme</button>`;
+  $('chips').innerHTML = FILTERS.map(k => `<button class="chip ${k === filter ? 'on' : ''}" data-f="${k}">${t(k || 'fAll')}</button>`).join('')
+    + `<button class="chip dice" id="dice">${t('dice')}</button>`;
 }
 const inQueue = (title, artist) => queued().find(s => s.key === norm(title + ' ' + artist).slice(0, 170));
 // Letra y canción original con un toque (se abren fuera, no copiamos letras en la app).
 const enc = s => encodeURIComponent(s);
-const links = (t, a) => `<div class="links">
-  <a href="https://www.google.com/search?q=${enc(`${t} ${a || ''} letra`)}" target="_blank" rel="noopener">📝 Letra</a>
-  <a href="https://www.youtube.com/results?search_query=${enc(`${t} ${a || ''}`)}" target="_blank" rel="noopener">▶ Escuchar</a></div>`;
+const links = (ti, a) => `<div class="links">
+  <a href="https://www.google.com/search?q=${enc(`${ti} ${a || ''} ${t('lyricsWord')}`)}" target="_blank" rel="noopener">${t('lyrics')}</a>
+  <a href="https://www.youtube.com/results?search_query=${enc(`${ti} ${a || ''}`)}" target="_blank" rel="noopener">${t('listen')}</a></div>`;
 const pair = s => `<div class="pair">
-  <button class="vote ${s.votes.includes(uid) ? 'on' : ''}" data-vote="${s.id}" aria-label="Me gusta"><span class="ic">👍</span>${s.votes.length}</button>
-  <button class="vote mic ${s.mics.includes(uid) ? 'on' : ''}" data-mic="${s.id}" aria-label="Me apunto a cantarla"><span class="ic">🎤</span>${s.mics.length}</button>
+  <button class="vote ${s.votes.includes(uid) ? 'on' : ''}" data-vote="${s.id}" aria-label="${t('ariaLike')}"><span class="ic">👍</span>${s.votes.length}</button>
+  <button class="vote mic ${s.mics.includes(uid) ? 'on' : ''}" data-mic="${s.id}" aria-label="${t('ariaMic')}"><span class="ic">🎤</span>${s.mics.length}</button>
 </div>`;
 
 function renderCatalog() {
   const q = norm(query);
   const items = CATALOG.filter(([t, a, tags]) => (!filter || tags.includes(filter)) && (!q || norm(t + ' ' + a).includes(q)));
   if (!items.length) {
-    $('catalog').innerHTML = `<div class="empty">No la tenemos en la lista… ¡pero puedes añadirla tú!
-      <button class="btn" id="writeIt" style="width:100%;height:48px;margin-top:14px">✍️ Escribir «${esc(query.trim())}»</button></div>`;
+    $('catalog').innerHTML = `<div class="empty">${t('noResults')}
+      <button class="btn" id="writeIt" style="width:100%;height:48px;margin-top:14px">${t('writeIt', esc(query.trim()))}</button></div>`;
     return;
   }
-  $('catalog').innerHTML = items.map(([t, a]) => {
-    const s = inQueue(t, a);
-    const tag = !s ? '' : s.mics.length ? '<div class="tag">Ya está en la lista</div>' : '<div class="tag">💡 Propuesta</div>';
-    return `<div class="row"><div class="info"><div class="t">${esc(t)}</div><div class="a">${esc(a)}</div>${tag}${links(t, a)}</div>
-      ${s ? pair(s) : `<button class="btn small" data-pick="${esc(t)}|${esc(a)}">Pedir</button>`}</div>`;
+  $('catalog').innerHTML = items.map(([ti, a]) => {
+    const s = inQueue(ti, a);
+    const tag = !s ? '' : s.mics.length ? `<div class="tag">${t('inList')}</div>` : `<div class="tag">${t('proposal')}</div>`;
+    return `<div class="row"><div class="info"><div class="t">${esc(ti)}</div><div class="a">${esc(a)}</div>${tag}${links(ti, a)}</div>
+      ${s ? pair(s) : `<button class="btn small" data-pick="${esc(ti)}|${esc(a)}">${t('pick')}</button>`}</div>`;
   }).join('');
 }
 
 function songRow(s, i) {
   const pos = i === null ? '' : `<div class="pos ${i < 3 ? 'top3' : ''}">${i + 1}</div>`;
-  const mine = canDelete(s, uid) ? `<a href="#" data-del="${s.id}" class="del">quitar</a>` : '';
+  const mine = canDelete(s, uid) ? `<a href="#" data-del="${s.id}" class="del">${t('remove')}</a>` : '';
   const others = s.mics.filter(m => m !== uid).length;
-  const who = s.mics.includes(uid) ? (others ? `🎤 Tú y ${others} más` : '🎤 Te has apuntado') : s.mics.length ? `🎤 ${s.mics.length} ${s.mics.length > 1 ? 'personas' : 'persona'}` : '';
+  const who = s.mics.includes(uid) ? (others ? t('youAnd', others) : t('youIn')) : s.mics.length ? t('people', s.mics.length) : '';
   const line = [who, mine].filter(Boolean).join(' · ');
   return `<div class="row ${i === null ? 'idea' : ''}">${pos}
-    <div class="info"><div class="t">${s.pinned ? '<span title="El presentador la ha subido">📌</span> ' : ''}${esc(s.title)}</div><div class="a">${esc(s.artist || '')}</div>
+    <div class="info"><div class="t">${s.pinned ? `<span title="${t('pinned')}">📌</span> ` : ''}${esc(s.title)}</div><div class="a">${esc(s.artist || '')}</div>
       ${line ? `<div class="who">${line}</div>` : ''}${links(s.title, s.artist)}</div>${pair(s)}</div>`;
 }
 
 function renderQueue() {
   $('qCount').textContent = state.lineup.length;
   $('lineupList').innerHTML = state.lineup.length ? state.lineup.map((s, i) => songRow(s, i)).join('')
-    : `<div class="empty" style="padding:20px">Todavía no hay canciones en la lista.<br>Propón la primera 🎶</div>`;
+    : `<div class="empty" style="padding:20px">${t('emptyLineup')}</div>`;
   $('ideaList').innerHTML = state.ideas.length ? state.ideas.map(s => songRow(s, null)).join('')
-    : `<div class="empty" style="padding:20px">Todavía no hay propuestas.</div>`;
+    : `<div class="empty" style="padding:20px">${t('emptyIdeas')}</div>`;
 }
 
 let lastTurn = '';
 function renderNow() {
   const n = state.nowPlaying, next = state.lineup[0];
   // Aviso personal en el móvil de quien se apuntó: nadie tiene que llamarle por su nombre.
-  let turn = '';
-  if (uid && n && (n.mics || []).includes(uid))
-    turn = `<div class="turn me">🎤 ¡Te toca! Acércate al micro<b>${esc(n.title)}</b></div>`;
-  else if (uid && next && next.mics.includes(uid))
-    turn = `<div class="turn">⏭️ ¡Eres el siguiente! Ve preparándote<b>${esc(next.title)}</b></div>`;
-  if (turn && turn !== lastTurn) navigator.vibrate?.([200, 100, 200]);
-  lastTurn = turn;
-  $('now').innerHTML = turn + (n ? `<div class="now"><small>🔴 Cantando ahora</small><b>${esc(n.title)}</b>
+  let turn = '', key = '';
+  if (uid && n && (n.mics || []).includes(uid)) {
+    turn = `<div class="turn me">${t('yourTurn')}<b>${esc(n.title)}</b></div>`; key = 'play' + n.id;
+  } else if (uid && next && next.mics.includes(uid)) {
+    turn = `<div class="turn">${t('upNext')}<b>${esc(next.title)}</b></div>`; key = 'next' + next.id;
+  }
+  if (key && key !== lastTurn) navigator.vibrate?.([200, 100, 200]); // vibra solo si cambia el turno, no el idioma
+  lastTurn = key;
+  $('now').innerHTML = turn + (n ? `<div class="now"><small>${t('nowPlaying')}</small><b>${esc(n.title)}</b>
     <span class="muted">${esc(n.artist || '')}</span></div>` : '');
 }
 
 function render() {
   renderNow(); renderQueue(); renderCatalog();
-  $('meBtn').hidden = !myName; $('meBtn').textContent = '👤 ' + myName;
+  $('meBtn').hidden = !myName; $('meBtn').innerHTML = `👤<span class="me-name"> ${esc(myName)}</span>`; $('meBtn').title = myName;
 }
 
 // ---------- hoja ----------
@@ -225,7 +230,7 @@ $('sheet').addEventListener('focusin', e => {
 
 $('sheet').addEventListener('submit', async e => {
   e.preventDefault();
-  if (!uid) return toast('Conectando… prueba en un segundo');
+  if (!uid) return toast(t('connecting'));
   const sing = (e.submitter || $('singBtn')).value === 'sing';
   const name = $('fName').value.trim();
   if (name) { myName = name; localStorage.setItem('kname', name); }
@@ -233,14 +238,13 @@ $('sheet').addEventListener('submit', async e => {
   try {
     if (sheetMode.kind === 'mic') {
       await setVoteMic(sheetMode.song, uid, { mic: true, name });
-      toast('🎤 ¡Apuntado! Te avisaremos aquí cuando te toque');
+      toast(t('signedUp'));
     } else {
       const song = sheetMode.kind === 'free' ? { title: $('fTitle').value.trim(), artist: $('fArtist').value.trim() } : sheetMode.song;
-      if (!song.title) { $('fTitle').focus(); throw new Error('Escribe la canción'); }
+      if (!song.title) { $('fTitle').focus(); throw Object.assign(new Error('Escribe la canción'), { code: 'no-title' }); }
       const r = await requestSong({ ...song, sing, name }, state.all, uid);
       $('fTitle').value = ''; $('fArtist').value = '';
-      toast(r.duplicate ? (sing ? '¡Ya estaba! Te hemos apuntado a cantarla 🎤' : '¡Ya estaba! Te hemos sumado un 👍')
-        : sing ? '🎤 ¡Apuntado! Te avisaremos aquí cuando te toque' : '👍 ¡Propuesta añadida!');
+      toast(t(r.duplicate ? (sing ? 'dupSing' : 'dupLike') : sing ? 'signedUp' : 'added'));
       showTab(true); // vuelve a la lista para ver la canción pedida
     }
     closeSheet();
@@ -262,23 +266,23 @@ document.addEventListener('click', async e => {
     const s = findSong(t.dataset.vote);
     if (!s || !uid) return;
     const on = !s.votes.includes(uid);
-    try { await setVoteMic(s, uid, { vote: on }); if (on) toast('👍 ¡Voto registrado!'); } catch (err) { fail(err); }
+    try { await setVoteMic(s, uid, { vote: on }); if (on) toast(t('voted')); } catch (err) { fail(err); }
   } else if (t.dataset.mic) {
     const s = findSong(t.dataset.mic);
     if (!s || !uid) return;
     if (s.mics.includes(uid)) {
-      if (!confirm('¿Te desapuntas de cantar esta canción?')) return;
-      try { await setVoteMic(s, uid, { mic: false }); toast('Te has desapuntado'); } catch (err) { fail(err); }
+      if (!confirm(t('unsignQ'))) return;
+      try { await setVoteMic(s, uid, { mic: false }); toast(t('unsigned')); } catch (err) { fail(err); }
     } else {
-      try { await setVoteMic(s, uid, { mic: true, name: myName }); toast('🎤 ¡Apuntado! Te avisaremos aquí cuando te toque'); } catch (err) { fail(err); }
+      try { await setVoteMic(s, uid, { mic: true, name: myName }); toast(t('signedUp')); } catch (err) { fail(err); }
     }
   } else if (t.dataset.del) {
     const s = findSong(t.dataset.del);
-    if (!s || !confirm('¿Quitar tu canción?')) return;
+    if (!s || !confirm(t('delQ'))) return;
     try { await deleteMine(s, uid); } catch (err) { fail(err); }
   } else if (t.id === 'dice') {
     const pool = CATALOG.filter(([ti, a, tags]) => (!filter || tags.includes(filter)) && !inQueue(ti, a));
-    if (!pool.length) return toast('¡Ya están todas pedidas! Vota las de la lista 👍');
+    if (!pool.length) return toast(t('allTaken'));
     const [title, artist] = pool[Math.floor(Math.random() * pool.length)];
     openSheet({ kind: 'pick', song: { title, artist } });
   } else if ('f' in t.dataset) {
@@ -302,7 +306,7 @@ $('sheet').addEventListener('keydown', e => {
   next ? $(next).focus() : e.target.blur();
 });
 $('meBtn').onclick = () => {
-  const n = prompt('Tu nombre o apodo (opcional, solo lo ve el presentador)', myName);
+  const n = prompt(t('namePrompt'), myName);
   if (n !== null) { myName = n.trim(); localStorage.setItem('kname', myName); render(); }
 };
 function showTab(q) {
@@ -313,10 +317,30 @@ $('tabPick').onclick = () => showTab(false);
 $('tabQueue').onclick = () => showTab(true);
 $('goPick').onclick = () => showTab(false);
 
+// ---------- idioma ----------
+function renderLang() {
+  $('langBtn').innerHTML = flag(lang);
+  $('langBtn').setAttribute('aria-label', `${t('lang')}: ${LANGS.find(l => l[0] === lang)[1]}`);
+  $('langMenu').innerHTML = LANGS.map(([c, n]) => `<button type="button" role="menuitemradio" aria-checked="${c === lang}"
+    class="${c === lang ? 'on' : ''}" data-lang="${c}" lang="${c}">${flag(c)}<span>${n}</span></button>`).join('');
+}
+function toggleLang(open) {
+  $('langMenu').hidden = !open; $('langBtn').setAttribute('aria-expanded', open);
+}
+$('langBtn').onclick = e => { e.stopPropagation(); toggleLang($('langMenu').hidden); };
+$('langMenu').onclick = e => {
+  const b = e.target.closest('[data-lang]'); if (!b) return;
+  setLang(b.dataset.lang); toggleLang(false);
+  renderLang(); renderChips(); render();
+};
+document.addEventListener('click', e => { if (!e.target.closest('#lang')) toggleLang(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleLang(false); });
+applyStatic(); renderLang();
+
 if (!configured) notConfigured();
 else {
   renderChips(); render();
-  guestSession().then(u => { uid = u.uid; render(); }).catch(err => { console.error(err); toast('No se ha podido conectar 😕'); });
+  guestSession().then(u => { uid = u.uid; render(); }).catch(err => { console.error(err); toast(t('noConnect')); });
   watchSongs(s => { if (s) { state = s; render(); } });
 }
 </script>

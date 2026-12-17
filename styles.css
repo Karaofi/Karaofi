@@ -66,6 +66,26 @@
   background: var(--panel2); border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; }
 .theme-switch:active { transform: scale(.92); }
 
+/* selector de idioma: una bandera que despliega las demás */
+.lang { position: relative; flex: none; }
+.lang-btn { width: 40px; height: 40px; border-radius: 999px; padding: 0; background: var(--panel2); border: 1px solid var(--line);
+  display: inline-flex; align-items: center; justify-content: center; }
+.lang-btn:active { transform: scale(.92); }
+.flag { width: 22px; height: 15px; border-radius: 3px; flex: none; display: block; box-shadow: 0 0 0 1px rgba(0, 0, 0, .15); }
+.lang-menu { position: absolute; right: 0; top: 48px; z-index: 30; min-width: 176px; padding: 6px; background: var(--panel);
+  border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 28px rgba(0, 0, 0, .18);
+  animation: langIn .14s ease-out; }
+.lang-menu[hidden] { display: none; }
+.lang-menu button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 10px;
+  background: none; font-size: 15px; font-weight: 500; text-align: left; min-height: 44px; }
+.lang-menu button:hover { background: var(--panel2); }
+.lang-menu button.on { background: var(--golden-200); }
+.lang-menu button.on::after { content: '✓'; margin-left: auto; color: var(--accent-text); font-weight: 700; }
+@keyframes langIn { from { opacity: 0; transform: translateY(-4px); } }
+/* móvil: el botón del nombre se queda en un círculo 👤 para que el título quepa en una línea */
+@media (max-width: 440px) { .brand .me { width: 40px; height: 40px; padding: 0; flex: none; font-size: 17px; }
+  .brand .me .me-name { display: none; } }
+
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--bg); color: var(--text);
   font: 16px/1.5 Onest, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }

@@ -77,7 +77,8 @@ const singerRef = (songId, uid) => doc(db, 'songs', songId, 'singers', uid);
 // Proponer canción. sing = true → "Me apunto a cantarla" (con nombre, que solo ve el presentador).
 export async function requestSong({ title, artist, sing, name }, songs, uid) {
   title = clean(title); artist = clean(artist); name = clean(name, 60);
-  if (!title) throw new Error('Falta la canción');
+  const err = (code, msg) => Object.assign(new Error(msg), { code });
+  if (!title) throw err('no-title', 'Falta la canción');
   const key = norm(title + ' ' + artist).slice(0, 170);
   const dup = songs.find(s => s.status === 'queue' && s.key === key);
   if (dup) {
@@ -85,9 +86,9 @@ export async function requestSong({ title, artist, sing, name }, songs, uid) {
     return { duplicate: true };
   }
   if (songs.filter(s => s.status === 'queue' && s.by === uid).length >= 5)
-    throw new Error('Ya has propuesto 5 canciones. ¡Vota y apúntate a las de los demás!');
+    throw err('limit', 'Ya has propuesto 5 canciones. ¡Vota y apúntate a las de los demás!');
   if (songs.filter(s => s.status === 'queue').length >= 150)
-    throw new Error('La lista está llena. ¡Vota las que ya hay!');
+    throw err('full', 'La lista está llena. ¡Vota las que ya hay!');
   const ref = doc(songsCol());
   const batch = writeBatch(db);
   batch.set(ref, {
