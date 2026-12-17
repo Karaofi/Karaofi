@@ -81,7 +81,7 @@ button { cursor: pointer; border: 0; }
 .top { position: sticky; top: 0; z-index: 5; background: var(--top-bg); backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line); }
 .top .wrap { padding-bottom: 0; }
-.brand { display: flex; align-items: center; gap: 8px; padding: 14px 0 8px; }
+.brand { display: flex; align-items: center; gap: 8px; padding: 18px 0 14px; }
 .brand > div:first-child { flex: 1; min-width: 0; }
 .brand h1 { font-size: 22px; line-height: 28px; font-weight: 600; margin: 0; }
 .brand .me { white-space: nowrap; max-width: 120px; overflow: hidden; text-overflow: ellipsis; font-size: 14px; color: var(--text2); background: var(--panel2); padding: 6px 12px;
@@ -178,7 +178,7 @@ button { cursor: pointer; border: 0; }
 @keyframes turn-pulse { 50% { transform: scale(1.02); } }
 .sheet .opt { color: var(--muted); font-weight: 400; }
 
-.brand .subtitle { margin: 2px 0 0; font-size: 14px; color: var(--muted); font-weight: 400; }
+.brand .subtitle { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--muted); font-weight: 400; }
 
 /* que el atributo hidden gane siempre (p. ej. sobre display:grid) */
 [hidden] { display: none !important; }

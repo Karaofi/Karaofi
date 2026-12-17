@@ -11,7 +11,8 @@
   .stage { display: grid; grid-template-columns: 1.4fr 1fr; gap: 4vw; height: 100vh; padding: 5vh 5vw; align-items: center; }
   .label { text-transform: uppercase; letter-spacing: .3vw; color: var(--amber); font-weight: 600; font-size: 1.6vw; }
   .song { font-size: 5vw; font-weight: 700; line-height: 1.05; margin: 1vh 0; letter-spacing: -.1vw; }
-  .artist { font-size: 2.4vw; color: var(--muted); }
+  .artist { font-size: 2.4vw; line-height: 1.4; color: var(--muted); }
+  .idle .artist { margin-top: 1vh; }
   .singer { font-size: 2.6vw; margin-top: 2vh; color: var(--amber); font-weight: 600; }
   .next { margin-top: 6vh; }
   .next ol { margin: 1.5vh 0 0; padding: 0; list-style: none; }
@@ -24,7 +25,7 @@
   .qrbox small { font-size: 1.3vw; color: #53534E; word-break: break-all; }
   .next.ideas { margin-top: 4vh; opacity: .8; }
   .next.ideas li { font-size: 1.6vw; }
-  .idle .song { background: linear-gradient(90deg, var(--amber), var(--brand)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .idle .song { line-height: 1.25; padding: .05em 0 .15em; margin: 1.5vh 0; background: linear-gradient(90deg, var(--amber), var(--brand)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 </style>
 </head>
 <body>
@@ -46,7 +47,7 @@ function render(s) {
     ? `<div class="label">🔴 Cantando ahora</div><div class="song">${esc(n.title)}</div><div class="artist">${esc(n.artist || '')}</div>
        <div class="singer">🎶 ¡Que cante toda la sala!</div>`
     : `<div class="idle"><div class="label">El after de la ofi</div><div class="song">Tú eliges la música 🎶</div>
-       <div class="artist">Escanea, pide canciones y vota tus favoritas. Cantar, solo si te apetece 😉</div></div>`;
+       <div class="artist">Mira quién canta y busca canciones</div></div>`;
   const next = s.lineup.slice(0, 5);
   const ideas = s.ideas.slice(0, 3);
   $('left').innerHTML = head + (next.length ? `<div class="next"><div class="label">Siguientes</div><ol>${next.map((q, i) =>
