@@ -143,5 +143,7 @@ button { cursor: pointer; border: 0; }
 @keyframes turn-pulse { 50% { transform: scale(1.02); } }
 .sheet .opt { color: var(--muted); font-weight: 400; }
 
+.brand .subtitle { margin: 2px 0 0; font-size: 14px; color: var(--muted); font-weight: 400; }
+
 /* que el atributo hidden gane siempre (p. ej. sobre display:grid) */
 [hidden] { display: none !important; }
