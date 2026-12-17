@@ -74,7 +74,7 @@ export function watchSongs(cb, { all = false } = {}) {
 
 const singerRef = (songId, uid) => doc(db, 'songs', songId, 'singers', uid);
 
-// Proponer canción. sing = true → "¡La canto yo!" (con nombre, que solo ve el presentador).
+// Proponer canción. sing = true → "Me apunto a cantarla" (con nombre, que solo ve el presentador).
 export async function requestSong({ title, artist, sing, name }, songs, uid) {
   title = clean(title); artist = clean(artist); name = clean(name, 60);
   if (!title) throw new Error('Falta la canción');

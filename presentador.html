@@ -47,7 +47,7 @@
     <h2>🎤 Lista para cantar (por votos)</h2>
     <div class="list" id="queue"></div>
 
-    <h2>💡 Ideas sin cantante</h2>
+    <h2>💡 Propuestas</h2>
     <div class="muted" style="font-size:14px;margin:-4px 0 8px">Tienen 👍 pero nadie se ha apuntado. No entran en la lista hasta que alguien pulse 🎤.</div>
     <div class="list" id="ideas"></div>
   </main>
@@ -156,7 +156,7 @@ function render() {
   $('queue').innerHTML = state.lineup.length ? state.lineup.map((s, i) => row(s, i, false)).join('')
     : `<div class="empty">Nadie se ha apuntado a cantar todavía. Comparte el enlace o el QR 😉</div>`;
   $('ideas').innerHTML = state.ideas.length ? state.ideas.map((s, i) => row(s, i, true)).join('')
-    : `<div class="card muted">No hay ideas pendientes.</div>`;
+    : `<div class="card muted">No hay propuestas.</div>`;
 }
 
 document.addEventListener('click', async e => {

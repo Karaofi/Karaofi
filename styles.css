@@ -178,5 +178,12 @@ button { cursor: pointer; border: 0; }
 
 .brand .subtitle { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--muted); font-weight: 400; }
 
+/* enlaces 📝 Letra / ▶ Escuchar */
+.row .links { display: flex; gap: 14px; margin-top: 4px; font-size: 13px; }
+.row .links a { color: var(--muted); text-decoration: none; font-weight: 500; padding: 2px 0; }
+.row .links a:active { color: var(--text); }
+.intro { margin: 16px 0 0; font-size: 14px; color: var(--text2); text-align: center; }
+#goPick { margin-top: 10px !important; }
+
 /* que el atributo hidden gane siempre (p. ej. sobre display:grid) */
 [hidden] { display: none !important; }

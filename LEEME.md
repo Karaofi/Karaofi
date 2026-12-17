@@ -40,7 +40,7 @@ A partir de ahí solo tu cuenta puede gestionar la cola.
 ## Reglas del juego
 - Cada canción tiene dos botones: **👍 me gusta** y **🎤 me apunto a cantarla** (apuntarse cuenta también como 👍).
 - **Lista para cantar**: solo las canciones con algún 🎤, ordenadas por 👍. Varias personas con 🎤 = la cantan juntas.
-- **💡 Ideas**: tienen 👍 pero nadie se ha apuntado; no entran en la lista hasta que alguien pulse 🎤.
+- **💡 Propuestas**: tienen 👍 pero nadie se ha apuntado; no entran en la lista hasta que alguien pulse 🎤.
 - Los nombres de quien canta **solo los ves tú** en el panel; el público ve “🎤 2”.
 - Cada persona vota y se apunta una sola vez por canción. Si alguien pide una que ya existe, se suma a ella.
 - Máximo 5 canciones propuestas por persona. Quien la propuso puede quitarla mientras nadie más la haya votado.

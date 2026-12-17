@@ -33,8 +33,9 @@
   </section>
 
   <section id="queue">
+    <p class="intro">Vota tus favoritas con 👍: no hace falta registrarse ni cantar.</p>
     <button class="btn" id="goPick" style="width:100%;height:48px;margin-top:16px">➕ Pedir una canción</button>
-    <div class="legend"><span>👍 = me gusta</span><span>🎤 = me apunto a cantarla</span></div>
+    <div class="legend"><span>👍 = me gusta</span><span>🎤 = me apunto (solo o en grupo)</span></div>
     <h3 class="section-title">🎤 Lista para cantar</h3>
     <p class="section-help">Las más votadas 👍 suenan antes.</p>
     <div class="list" id="lineupList"></div>
@@ -58,8 +59,9 @@
   <label for="fName">Tu nombre o apodo <span class="opt">(opcional)</span></label>
   <input type="text" id="fName" maxlength="60" placeholder="Puedes dejarlo en blanco">
   <div class="hint">🔒 Nadie más lo verá. Sin nombre también vale: te avisaremos aquí, en tu móvil, cuando te toque.</div>
-  <button class="btn" type="submit" id="singBtn" value="sing">🎤 ¡La canto yo!</button>
-  <button class="btn ghost" type="submit" id="likeBtn" value="like">👍 Solo me gusta, que la cante otro</button>
+  <div class="hint">🎶 Si alguien más pulsa 🎤, la cantáis juntos. Nadie sabrá que te has apuntado hasta que suene.</div>
+  <button class="btn" type="submit" id="singBtn" value="sing">🎤 Me apunto a cantarla</button>
+  <button class="btn ghost" type="submit" id="likeBtn" value="like">👍 Solo la propongo</button>
 </form>
 
 <div class="toast" id="toast"></div>
@@ -70,7 +72,7 @@ import { configured, notConfigured, guestSession, watchSongs, requestSong, setVo
 const $ = id => document.getElementById(id);
 
 const FILTERS = [
-  ['', 'Todas'], ['f', '🔥 Para animar'], ['e', '🇪🇸 En español'], ['i', '🌍 Internacional'],
+  ['', 'Todas'], ['f', '🔥 Para animar'], ['e', '🗣️ En español'], ['i', '🌍 Internacional'], ['c', '🕺 Clásicos'],
   ['d', '👯 A dúo'], ['r', '🎸 Rock'], ['b', '💔 Baladas'],
 ];
 let filter = '', query = '', uid = '', state = { lineup: [], ideas: [], nowPlaying: null, all: [] };
@@ -91,6 +93,11 @@ function renderChips() {
     + `<button class="chip dice" id="dice">🎲 Sorpréndeme</button>`;
 }
 const inQueue = (title, artist) => queued().find(s => s.key === norm(title + ' ' + artist).slice(0, 170));
+// Letra y canción original con un toque (se abren fuera, no copiamos letras en la app).
+const enc = s => encodeURIComponent(s);
+const links = (t, a) => `<div class="links">
+  <a href="https://www.google.com/search?q=${enc(`${t} ${a || ''} letra`)}" target="_blank" rel="noopener">📝 Letra</a>
+  <a href="https://www.youtube.com/results?search_query=${enc(`${t} ${a || ''}`)}" target="_blank" rel="noopener">▶ Escuchar</a></div>`;
 const pair = s => `<div class="pair">
   <button class="vote ${s.votes.includes(uid) ? 'on' : ''}" data-vote="${s.id}" aria-label="Me gusta"><span class="ic">👍</span>${s.votes.length}</button>
   <button class="vote mic ${s.mics.includes(uid) ? 'on' : ''}" data-mic="${s.id}" aria-label="Me apunto a cantarla"><span class="ic">🎤</span>${s.mics.length}</button>
@@ -106,7 +113,7 @@ function renderCatalog() {
   $('catalog').innerHTML = items.map(([t, a]) => {
     const s = inQueue(t, a);
     const tag = !s ? '' : s.mics.length ? '<div class="tag">Ya está en la lista</div>' : '<div class="tag">💡 Propuesta</div>';
-    return `<div class="row"><div class="info"><div class="t">${esc(t)}</div><div class="a">${esc(a)}</div>${tag}</div>
+    return `<div class="row"><div class="info"><div class="t">${esc(t)}</div><div class="a">${esc(a)}</div>${tag}${links(t, a)}</div>
       ${s ? pair(s) : `<button class="btn small" data-pick="${esc(t)}|${esc(a)}">Pedir</button>`}</div>`;
   }).join('');
 }
@@ -118,13 +125,13 @@ function songRow(s, i) {
   const line = [who, mine].filter(Boolean).join(' · ');
   return `<div class="row ${i === null ? 'idea' : ''}">${pos}
     <div class="info"><div class="t">${esc(s.title)}</div><div class="a">${esc(s.artist || '')}</div>
-      ${line ? `<div class="who">${line}</div>` : ''}</div>${pair(s)}</div>`;
+      ${line ? `<div class="who">${line}</div>` : ''}${links(s.title, s.artist)}</div>${pair(s)}</div>`;
 }
 
 function renderQueue() {
   $('qCount').textContent = state.lineup.length;
   $('lineupList').innerHTML = state.lineup.length ? state.lineup.map((s, i) => songRow(s, i)).join('')
-    : `<div class="empty" style="padding:20px">Todavía no hay canciones en la lista.<br>Pide una o vota las propuestas 🎶</div>`;
+    : `<div class="empty" style="padding:20px">Todavía no hay canciones en la lista.<br>Propón la primera 🎶</div>`;
   $('ideaList').innerHTML = state.ideas.length ? state.ideas.map(s => songRow(s, null)).join('')
     : `<div class="empty" style="padding:20px">Todavía no hay propuestas.</div>`;
 }
@@ -135,7 +142,7 @@ function renderNow() {
   // Aviso personal en el móvil de quien se apuntó: nadie tiene que llamarle por su nombre.
   let turn = '';
   if (uid && n && (n.mics || []).includes(uid))
-    turn = `<div class="turn me">🎤 ¡Te toca! Sal a cantar<b>${esc(n.title)}</b></div>`;
+    turn = `<div class="turn me">🎤 ¡Te toca! Acércate al micro<b>${esc(n.title)}</b></div>`;
   else if (uid && next && next.mics.includes(uid))
     turn = `<div class="turn">⏭️ ¡Eres el siguiente! Ve preparándote<b>${esc(next.title)}</b></div>`;
   if (turn && turn !== lastTurn) navigator.vibrate?.([200, 100, 200]);
@@ -156,7 +163,6 @@ function openSheet(mode) {
   $('freeFields').hidden = !free;
   $('sheetSong').innerHTML = free ? '' : `<h2>${esc(mode.song.title)}</h2><div class="muted">${esc(mode.song.artist || '')}</div>`;
   $('likeBtn').hidden = mic;
-  $('singBtn').textContent = mic ? '🎤 Apuntarme a cantarla' : '🎤 ¡La canto yo!';
   $('fName').value = myName;
   $('sheetBg').style.display = 'block';
   requestAnimationFrame(() => $('sheet').classList.add('open'));
