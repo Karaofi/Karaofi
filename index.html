@@ -164,8 +164,9 @@ function render() {
 }
 
 // ---------- hoja ----------
+let sheetOpen = false;
 function openSheet(mode) {
-  sheetMode = mode;
+  sheetMode = mode; sheetOpen = true;
   const free = mode.kind === 'free', mic = mode.kind === 'mic';
   $('freeFields').hidden = !free;
   $('sheetSong').innerHTML = free ? '' : `<h2>${esc(mode.song.title)}</h2><div class="muted">${esc(mode.song.artist || '')}</div>`;
@@ -178,7 +179,9 @@ function openSheet(mode) {
   if (free) setTimeout(() => $('fTitle').focus(), 250);
 }
 function closeSheet() {
+  sheetOpen = false;
   document.activeElement?.blur();
+  fitSheet(); // vuelve a su sitio de siempre, escondida bajo el borde
   document.documentElement.classList.remove('locked');
   $('sheet').classList.remove('open');
   setTimeout(() => $('sheetBg').style.display = 'none', 220);
@@ -190,7 +193,8 @@ function fitSheet() {
   const s = $('sheet');
   if (!vv) return;
   const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
-  const open = kb > 80; // teclado visible
+  // Solo con la hoja abierta: el teclado del buscador no debe moverla (si no, asomaba la última canción).
+  const open = sheetOpen && kb > 80; // teclado visible
   s.classList.toggle('kb', open);
   s.style.bottom = open ? kb + 'px' : '';
   s.style.maxHeight = open ? (vv.height - 12) + 'px' : '';
