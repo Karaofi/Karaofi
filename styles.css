@@ -146,7 +146,9 @@ button { cursor: pointer; border: 0; }
 .sheet.kb { padding-bottom: 16px; transition: none; }
 html.locked, html.locked body { overflow: hidden; }
 .sheet.open { transform: none; }
-.sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 14px; }
+.sheet .grab-zone { margin: -10px -18px 4px; padding: 12px 0 14px; cursor: grab; touch-action: none; }
+.sheet .grab { width: 44px; height: 5px; border-radius: 3px; background: var(--field); margin: 0 auto; }
+.sheet #sheetSong { touch-action: none; }
 .sheet h2 { margin: 0 0 2px; font-size: 22px; line-height: 28px; font-weight: 500; }
 .sheet label { display: block; font-size: 14px; color: var(--text); margin: 14px 0 6px; font-weight: 600; }
 .sheet input[type=text] { width: 100%; height: 48px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--panel);

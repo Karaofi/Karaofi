@@ -47,7 +47,7 @@
 
 <div class="sheet-bg" id="sheetBg"></div>
 <form class="sheet" id="sheet" autocomplete="off">
-  <div class="grab"></div>
+  <div class="grab-zone" aria-hidden="true"><div class="grab"></div></div>
   <div id="sheetSong"></div>
   <div id="freeFields" hidden>
     <h2>Escribe tu canción</h2>
@@ -188,6 +188,33 @@ function fitSheet() {
   s.style.bottom = open ? kb + 'px' : '';
   s.style.maxHeight = open ? (vv.height - 12) + 'px' : '';
 }
+// Cerrar deslizando hacia abajo desde la barrita (o la cabecera) de la hoja.
+let drag = null;
+function dragStart(e) {
+  if (e.target.closest('input, button, a')) return;
+  drag = { id: e.pointerId, y: e.clientY, dy: 0, t: Date.now() };
+  $('sheet').style.transition = 'none';
+  e.currentTarget.setPointerCapture?.(e.pointerId);
+}
+function dragMove(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  drag.dy = Math.max(0, e.clientY - drag.y);
+  $('sheet').style.transform = `translateY(${drag.dy}px)`;
+}
+function dragEnd() {
+  if (!drag) return;
+  const s = $('sheet'), fast = drag.dy / Math.max(1, Date.now() - drag.t) > 0.5;
+  s.style.transition = ''; s.style.transform = '';
+  if (drag.dy > 90 || (fast && drag.dy > 30)) closeSheet();
+  drag = null;
+}
+for (const el of [document.querySelector('.grab-zone'), $('sheetSong')]) {
+  el.addEventListener('pointerdown', dragStart);
+  el.addEventListener('pointermove', dragMove);
+  el.addEventListener('pointerup', dragEnd);
+  el.addEventListener('pointercancel', dragEnd);
+}
+
 vv?.addEventListener('resize', fitSheet);
 vv?.addEventListener('scroll', fitSheet);
 $('sheet').addEventListener('focusin', e => {
