@@ -23,7 +23,6 @@
   .yt { background: var(--panel); color: var(--text); border: 1px solid var(--muted); text-decoration: none; }
   .qr { background: #fff; border-radius: 12px; padding: 10px; border: 1px solid var(--line); }
   .qr svg { width: 100%; height: auto; display: block; }
-  .url { font-family: ui-monospace, monospace; font-size: 14px; word-break: break-all; margin-top: 8px; }
   .help li { margin-bottom: 6px; color: var(--muted); font-size: 14px; }
   .pin { color: var(--accent-text); }
   .row.idea { opacity: .75; border-style: dashed; }
@@ -56,11 +55,11 @@
   <aside>
     <div class="card">
       <div class="qr" id="qr"></div>
-      <div class="url" id="url"></div>
       <div style="display:flex;gap:8px;margin-top:12px">
         <a class="btn ghost small" href="pantalla.html" target="_blank" style="flex:1">📺 Pantalla grande</a>
         <button class="btn ghost small" id="dlQr" style="flex:1">⬇️ QR</button>
       </div>
+      <button class="btn ghost small" id="copyUrl" style="width:100%;margin-top:8px">🔗 Copiar enlace</button>
     </div>
     <div class="card" style="margin-top:16px">
       <b>Cómo va</b>
@@ -104,7 +103,6 @@ async function enter(user) {
       <button class="btn ghost" id="logout2">Cambiar de cuenta</button>`);
   }
   $('gate').hidden = true; $('app').hidden = false;
-  $('url').textContent = guestUrl();
   $('qr').innerHTML = qrSvg(guestUrl());
   unwatch = watchSongs(s => { if (s) { state = s; render(); loadNames(); } }, { all: true });
 }
@@ -162,13 +160,18 @@ function render() {
 }
 
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-a],#login,#claim,#logout2,#out,#reset,#dlQr');
+  const t = e.target.closest('[data-a],#login,#claim,#logout2,#out,#reset,#dlQr,#copyUrl');
   if (!t) return;
   try {
     if (t.id === 'login') await googleLogin();
     else if (t.id === 'claim') { await claimHost(onUser.current.uid); enter(onUser.current); }
     else if (t.id === 'logout2' || t.id === 'out') await logout();
     else if (t.id === 'reset') { if (confirm('¿Vaciar la cola, los votos y el historial?')) await hostAction('reset', null, state.all); }
+    else if (t.id === 'copyUrl') {
+      try { await navigator.clipboard.writeText(guestUrl()); t.textContent = '✅ Enlace copiado'; }
+      catch { prompt('Copia el enlace:', guestUrl()); }
+      setTimeout(() => t.textContent = '🔗 Copiar enlace', 2000);
+    }
     else if (t.id === 'dlQr') {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([qrSvg(guestUrl())], { type: 'image/svg+xml' }));

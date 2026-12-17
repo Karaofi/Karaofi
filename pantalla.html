@@ -34,7 +34,6 @@
   <div class="qrbox">
     <div id="qr"></div>
     <b>📱 Escanea, pide y vota</b>
-    <small id="url"></small>
   </div>
 </div>
 <script type="module">
@@ -59,7 +58,6 @@ function render(s) {
 if (!configured) notConfigured();
 else {
   $('qr').innerHTML = qrSvg(guestUrl());
-  $('url').textContent = guestUrl();
   render({ lineup: [], ideas: [], nowPlaying: null });
   watchSongs(s => s && render(s));
 }
