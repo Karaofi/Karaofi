@@ -138,8 +138,13 @@ button { cursor: pointer; border: 0; }
 /* hoja inferior */
 .sheet-bg { position: fixed; inset: 0; background: rgba(29,29,27,.45); z-index: 20; display: none; }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; background: var(--panel); border-radius: 24px 24px 0 0;
-  padding: 10px 18px calc(20px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform .3s ease;
-  max-width: 640px; margin: 0 auto; box-shadow: 0 -6px 30px rgba(29,29,27,.15); }
+  /* abajo deja sitio a la barra flotante de Safari (iOS 26+) y a la barra de inicio */
+  padding: 10px 18px calc(64px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform .3s ease;
+  max-width: 640px; margin: 0 auto; box-shadow: 0 -6px 30px rgba(29,29,27,.15);
+  max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+/* con el teclado abierto: la hoja se apoya encima del teclado (ver fitSheet en index.html) */
+.sheet.kb { padding-bottom: 16px; transition: none; }
+html.locked, html.locked body { overflow: hidden; }
 .sheet.open { transform: none; }
 .sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 14px; }
 .sheet h2 { margin: 0 0 2px; font-size: 22px; line-height: 28px; font-weight: 500; }

@@ -165,13 +165,34 @@ function openSheet(mode) {
   $('likeBtn').hidden = mic;
   $('fName').value = myName;
   $('sheetBg').style.display = 'block';
+  document.documentElement.classList.add('locked');
+  fitSheet();
   requestAnimationFrame(() => $('sheet').classList.add('open'));
   if (free) setTimeout(() => $('fTitle').focus(), 250);
 }
 function closeSheet() {
+  document.activeElement?.blur();
+  document.documentElement.classList.remove('locked');
   $('sheet').classList.remove('open');
   setTimeout(() => $('sheetBg').style.display = 'none', 220);
 }
+
+// iPhone: con el teclado abierto, la hoja se coloca justo encima y cabe en lo que queda de pantalla.
+const vv = window.visualViewport;
+function fitSheet() {
+  const s = $('sheet');
+  if (!vv) return;
+  const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+  const open = kb > 80; // teclado visible
+  s.classList.toggle('kb', open);
+  s.style.bottom = open ? kb + 'px' : '';
+  s.style.maxHeight = open ? (vv.height - 12) + 'px' : '';
+}
+vv?.addEventListener('resize', fitSheet);
+vv?.addEventListener('scroll', fitSheet);
+$('sheet').addEventListener('focusin', e => {
+  if (e.target.matches('input')) setTimeout(() => { fitSheet(); e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 350);
+});
 
 $('sheet').addEventListener('submit', async e => {
   e.preventDefault();
