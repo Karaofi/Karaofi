@@ -78,7 +78,6 @@ const singerRef = (songId, uid) => doc(db, 'songs', songId, 'singers', uid);
 export async function requestSong({ title, artist, sing, name }, songs, uid) {
   title = clean(title); artist = clean(artist); name = clean(name, 60);
   if (!title) throw new Error('Falta la canción');
-  if (sing && !name) throw new Error('Dinos tu nombre para llamarte 🙂');
   const key = norm(title + ' ' + artist).slice(0, 170);
   const dup = songs.find(s => s.status === 'queue' && s.key === key);
   if (dup) {
@@ -95,12 +94,12 @@ export async function requestSong({ title, artist, sing, name }, songs, uid) {
     title, artist, key, by: uid, votes: [uid], mics: sing ? [uid] : [],
     createdAt: serverTimestamp(), pinned: false, status: 'queue',
   });
-  if (sing) batch.set(singerRef(ref.id, uid), { name });
+  if (sing && name) batch.set(singerRef(ref.id, uid), { name }); // el nombre es opcional
   await batch.commit();
   return { duplicate: false };
 }
 
-// Pone/quita tu 👍 y/o tu 🎤. Apuntarte a cantar también cuenta como 👍.
+// Pone/quita tu 👍 y/o tu 🎤. Apuntarte a cantar también cuenta como 👍. El nombre es opcional.
 export async function setVoteMic(song, uid, { vote, mic, name }) {
   const has = { vote: song.votes.includes(uid), mic: mics(song).includes(uid) };
   if (mic === true) vote = true;
@@ -110,7 +109,7 @@ export async function setVoteMic(song, uid, { vote, mic, name }) {
   if (!Object.keys(change).length) return;
   const batch = writeBatch(db);
   batch.update(doc(db, 'songs', song.id), change);
-  if (mic === true && !has.mic) batch.set(singerRef(song.id, uid), { name: clean(name, 60) });
+  if (mic === true && !has.mic && clean(name, 60)) batch.set(singerRef(song.id, uid), { name: clean(name, 60) });
   if (mic === false && has.mic) batch.delete(singerRef(song.id, uid));
   await batch.commit();
 }

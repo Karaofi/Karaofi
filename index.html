@@ -53,9 +53,9 @@
     <label for="fArtist">Artista (opcional)</label>
     <input type="text" id="fArtist" maxlength="80" placeholder="Ej.: Marisol">
   </div>
-  <label for="fName">Tu nombre</label>
-  <input type="text" id="fName" maxlength="60" placeholder="Ej.: Laura">
-  <div class="hint">🔒 Solo lo ve el presentador, para llamarte cuando te toque.</div>
+  <label for="fName">Tu nombre o apodo <span class="opt">(opcional)</span></label>
+  <input type="text" id="fName" maxlength="60" placeholder="Puedes dejarlo en blanco">
+  <div class="hint">🔒 Nadie más lo verá. Sin nombre también vale: te avisaremos aquí, en tu móvil, cuando te toque.</div>
   <button class="btn" type="submit" id="singBtn" value="sing">🎤 ¡La canto yo!</button>
   <button class="btn ghost" type="submit" id="likeBtn" value="like">👍 Solo me gusta, que la cante otro</button>
 </form>
@@ -127,10 +127,19 @@ function renderQueue() {
     : `<div class="empty" style="padding:20px">No hay ideas pendientes.</div>`;
 }
 
+let lastTurn = '';
 function renderNow() {
-  const n = state.nowPlaying;
-  $('now').innerHTML = n ? `<div class="now"><small>🔴 Cantando ahora</small><b>${esc(n.title)}</b>
-    <span class="muted">${esc(n.artist || '')}</span></div>` : '';
+  const n = state.nowPlaying, next = state.lineup[0];
+  // Aviso personal en el móvil de quien se apuntó: nadie tiene que llamarle por su nombre.
+  let turn = '';
+  if (uid && n && (n.mics || []).includes(uid))
+    turn = `<div class="turn me">🎤 ¡Te toca! Sal a cantar<b>${esc(n.title)}</b></div>`;
+  else if (uid && next && next.mics.includes(uid))
+    turn = `<div class="turn">⏭️ ¡Eres el siguiente! Ve preparándote<b>${esc(next.title)}</b></div>`;
+  if (turn && turn !== lastTurn) navigator.vibrate?.([200, 100, 200]);
+  lastTurn = turn;
+  $('now').innerHTML = turn + (n ? `<div class="now"><small>🔴 Cantando ahora</small><b>${esc(n.title)}</b>
+    <span class="muted">${esc(n.artist || '')}</span></div>` : '');
 }
 
 function render() {
@@ -149,7 +158,7 @@ function openSheet(mode) {
   $('fName').value = myName;
   $('sheetBg').style.display = 'block';
   requestAnimationFrame(() => $('sheet').classList.add('open'));
-  setTimeout(() => (free ? $('fTitle') : (myName ? null : $('fName')))?.focus(), 250);
+  if (free) setTimeout(() => $('fTitle').focus(), 250);
 }
 function closeSheet() {
   $('sheet').classList.remove('open');
@@ -161,20 +170,19 @@ $('sheet').addEventListener('submit', async e => {
   if (!uid) return toast('Conectando… prueba en un segundo');
   const sing = (e.submitter || $('singBtn')).value === 'sing';
   const name = $('fName').value.trim();
-  if (sing && !name) { $('fName').focus(); return toast('Dinos tu nombre para llamarte 🙂'); }
   if (name) { myName = name; localStorage.setItem('kname', name); }
   $('singBtn').disabled = $('likeBtn').disabled = true;
   try {
     if (sheetMode.kind === 'mic') {
       await setVoteMic(sheetMode.song, uid, { mic: true, name });
-      toast('🎤 ¡Apuntado! Te llamaremos cuando te toque');
+      toast('🎤 ¡Apuntado! Te avisaremos aquí cuando te toque');
     } else {
       const song = sheetMode.kind === 'free' ? { title: $('fTitle').value.trim(), artist: $('fArtist').value.trim() } : sheetMode.song;
       if (!song.title) { $('fTitle').focus(); throw new Error('Escribe la canción'); }
       const r = await requestSong({ ...song, sing, name }, state.all, uid);
       $('fTitle').value = ''; $('fArtist').value = '';
       toast(r.duplicate ? (sing ? '¡Ya estaba! Te hemos apuntado a cantarla 🎤' : '¡Ya estaba! Te hemos sumado un 👍')
-        : sing ? '🎤 ¡Apuntado! Te llamaremos cuando te toque' : '👍 ¡Propuesta! A ver quién se anima a cantarla');
+        : sing ? '🎤 ¡Apuntado! Te avisaremos aquí cuando te toque' : '👍 ¡Propuesta! A ver quién se anima a cantarla');
       showTab(true); // vuelve a la lista para ver la canción pedida
     }
     closeSheet();
@@ -202,9 +210,8 @@ document.addEventListener('click', async e => {
     if (s.mics.includes(uid)) {
       if (!confirm('¿Te desapuntas de cantar esta canción?')) return;
       try { await setVoteMic(s, uid, { mic: false }); toast('Te has desapuntado'); } catch (err) { fail(err); }
-    } else if (!myName) openSheet({ kind: 'mic', song: s });
-    else {
-      try { await setVoteMic(s, uid, { mic: true, name: myName }); toast('🎤 ¡Apuntado! Te llamaremos cuando te toque'); } catch (err) { fail(err); }
+    } else {
+      try { await setVoteMic(s, uid, { mic: true, name: myName }); toast('🎤 ¡Apuntado! Te avisaremos aquí cuando te toque'); } catch (err) { fail(err); }
     }
   } else if (t.dataset.del) {
     const s = findSong(t.dataset.del);
@@ -222,8 +229,8 @@ document.addEventListener('click', async e => {
 $('search').addEventListener('input', e => { query = e.target.value; renderCatalog(); });
 $('otherBtn').onclick = () => openSheet({ kind: 'free' });
 $('meBtn').onclick = () => {
-  const n = prompt('¿Cómo te llamas? (solo lo ve el presentador)', myName);
-  if (n !== null && n.trim()) { myName = n.trim(); localStorage.setItem('kname', myName); render(); }
+  const n = prompt('Tu nombre o apodo (opcional, solo lo ve el presentador)', myName);
+  if (n !== null) { myName = n.trim(); localStorage.setItem('kname', myName); render(); }
 };
 function showTab(q) {
   $('tabQueue').classList.toggle('on', q); $('tabPick').classList.toggle('on', !q);

@@ -67,6 +67,7 @@
         <li><b>YouTube</b> abre la búsqueda “… karaoke” en otra pestaña: déjala preparada mientras alguien canta.</li>
         <li><b>▶ Cantar</b> la pasa a “Cantando ahora”.</li>
         <li><b>📌</b> fija una canción arriba del todo aunque tenga menos votos.</li>
+        <li>No hace falta llamar a nadie por su nombre: a quien se apuntó le avisa su móvil cuando es el siguiente y cuando le toca.</li>
       </ul>
       <button class="btn ghost small" id="reset" style="margin-top:12px;width:100%">🧹 Vaciar todo (nueva sesión)</button>
       <button class="btn ghost small" id="out" style="margin-top:8px;width:100%">Cerrar sesión</button>
@@ -119,7 +120,10 @@ function who(s) {
   const n = (s.mics || []).length;
   if (!n) return '<span class="muted">Nadie se ha apuntado</span>';
   const list = names[s.id]?.list || [];
-  return `<span class="mics">🎤 ${list.length ? list.map(esc).join(', ') : n + (n > 1 ? ' personas' : ' persona')}</span>`;
+  const anon = n - list.length; // el nombre es opcional
+  const parts = list.map(esc);
+  if (anon > 0) parts.push(`${anon} ${anon > 1 ? 'personas' : 'persona'} sin nombre`);
+  return `<span class="mics">🎤 ${parts.join(', ')}</span>`;
 }
 
 function render() {

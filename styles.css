@@ -135,5 +135,13 @@ button { cursor: pointer; border: 0; }
 .sheet .btn.ghost { margin-top: 10px; font-size: 15px; }
 .legend { display: flex; gap: 14px; flex-wrap: wrap; margin: 12px 0 0; font-size: 13px; color: var(--muted); }
 
+/* aviso personal "te toca" */
+.turn { margin: 16px 0 0; padding: 16px; border-radius: var(--radius); background: var(--amber); color: var(--text);
+  font-weight: 600; text-align: center; box-shadow: var(--shadow); animation: turn-pulse 1.6s ease-in-out infinite; }
+.turn b { display: block; font-size: 20px; margin-top: 2px; }
+.turn.me { background: var(--brand); color: #fff; }
+@keyframes turn-pulse { 50% { transform: scale(1.02); } }
+.sheet .opt { color: var(--muted); font-weight: 400; }
+
 /* que el atributo hidden gane siempre (p. ej. sobre display:grid) */
 [hidden] { display: none !important; }
