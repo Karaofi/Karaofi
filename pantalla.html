@@ -44,15 +44,15 @@ function render(s) {
   const n = s.nowPlaying;
   const head = n
     ? `<div class="label">🔴 Cantando ahora</div><div class="song">${esc(n.title)}</div><div class="artist">${esc(n.artist || '')}</div>
-       <div class="singer">🎤 ${(n.mics || []).length > 1 ? (n.mics.length + ' valientes') : 'Un valiente'} al micro</div>`
-    : `<div class="idle"><div class="label">Karaoke de la ofi</div><div class="song">¿Quién se anima? 🎤</div>
-       <div class="artist">Pide tu canción con el QR y vota las que más te gusten</div></div>`;
+       <div class="singer">🎶 ¡Que cante toda la sala!</div>`
+    : `<div class="idle"><div class="label">Karaoke de la ofi</div><div class="song">Tú eliges la música 🎶</div>
+       <div class="artist">Escanea, pide canciones y vota tus favoritas. Cantar, solo si te apetece 😉</div></div>`;
   const next = s.lineup.slice(0, 5);
   const ideas = s.ideas.slice(0, 3);
   $('left').innerHTML = head + (next.length ? `<div class="next"><div class="label">Siguientes</div><ol>${next.map((q, i) =>
     `<li><span class="n">${i + 1}</span><span>${esc(q.title)} <span class="muted">· ${esc(q.artist || '')}</span></span><span class="v">👍 ${q.votes.length}</span></li>`).join('')}</ol></div>` : '')
-    + (ideas.length ? `<div class="next ideas"><div class="label">💡 ¿Quién se anima a cantar…?</div><ol>${ideas.map(q =>
-      `<li><span class="n">🎤</span><span>${esc(q.title)} <span class="muted">· ${esc(q.artist || '')}</span></span><span class="v">👍 ${q.votes.length}</span></li>`).join('')}</ol></div>` : '');
+    + (ideas.length ? `<div class="next ideas"><div class="label">💡 Propuestas del público</div><ol>${ideas.map(q =>
+      `<li><span class="n">💡</span><span>${esc(q.title)} <span class="muted">· ${esc(q.artist || '')}</span></span><span class="v">👍 ${q.votes.length}</span></li>`).join('')}</ol></div>` : '');
 }
 
 if (!configured) notConfigured();

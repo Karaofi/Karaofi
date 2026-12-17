@@ -36,8 +36,8 @@
     <h3 class="section-title">🎤 Lista para cantar</h3>
     <p class="section-help">Las más votadas 👍 suenan antes.</p>
     <div class="list" id="lineupList"></div>
-    <h3 class="section-title">💡 Ideas: ¿quién se anima?</h3>
-    <p class="section-help">Gustan, pero nadie se ha apuntado a cantarlas. Pulsa 🎤 y entran en la lista.</p>
+    <h3 class="section-title">💡 Propuestas</h3>
+    <p class="section-help">Gustan a la gente. Si te apetece cantar alguna, pulsa 🎤.</p>
     <div class="list" id="ideaList"></div>
   </section>
 </main>
@@ -103,7 +103,7 @@ function renderCatalog() {
   }
   $('catalog').innerHTML = items.map(([t, a]) => {
     const s = inQueue(t, a);
-    const tag = !s ? '' : s.mics.length ? '<div class="tag">Ya está en la lista</div>' : '<div class="tag">💡 Idea: nadie la canta aún</div>';
+    const tag = !s ? '' : s.mics.length ? '<div class="tag">Ya está en la lista</div>' : '<div class="tag">💡 Propuesta</div>';
     return `<div class="row"><div class="info"><div class="t">${esc(t)}</div><div class="a">${esc(a)}</div>${tag}</div>
       ${s ? pair(s) : `<button class="btn small" data-pick="${esc(t)}|${esc(a)}">Pedir</button>`}</div>`;
   }).join('');
@@ -122,9 +122,9 @@ function songRow(s, i) {
 function renderQueue() {
   $('qCount').textContent = state.lineup.length;
   $('lineupList').innerHTML = state.lineup.length ? state.lineup.map((s, i) => songRow(s, i)).join('')
-    : `<div class="empty" style="padding:20px">Nadie se ha apuntado todavía.<br>¡Pide una canción y pulsa “La canto yo”! 🎶</div>`;
+    : `<div class="empty" style="padding:20px">Todavía no hay canciones en la lista.<br>Pide una o vota las propuestas 🎶</div>`;
   $('ideaList').innerHTML = state.ideas.length ? state.ideas.map(s => songRow(s, null)).join('')
-    : `<div class="empty" style="padding:20px">No hay ideas pendientes.</div>`;
+    : `<div class="empty" style="padding:20px">Todavía no hay propuestas.</div>`;
 }
 
 let lastTurn = '';
@@ -182,7 +182,7 @@ $('sheet').addEventListener('submit', async e => {
       const r = await requestSong({ ...song, sing, name }, state.all, uid);
       $('fTitle').value = ''; $('fArtist').value = '';
       toast(r.duplicate ? (sing ? '¡Ya estaba! Te hemos apuntado a cantarla 🎤' : '¡Ya estaba! Te hemos sumado un 👍')
-        : sing ? '🎤 ¡Apuntado! Te avisaremos aquí cuando te toque' : '👍 ¡Propuesta! A ver quién se anima a cantarla');
+        : sing ? '🎤 ¡Apuntado! Te avisaremos aquí cuando te toque' : '👍 ¡Propuesta añadida!');
       showTab(true); // vuelve a la lista para ver la canción pedida
     }
     closeSheet();
