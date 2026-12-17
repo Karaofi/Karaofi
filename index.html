@@ -14,8 +14,8 @@
       <button class="me" id="meBtn" hidden></button>
     </div>
     <nav class="tabs">
-      <button id="tabPick" class="on">Elegir canción</button>
-      <button id="tabQueue">Lista y votos <span class="badge" id="qCount">0</span></button>
+      <button id="tabQueue" class="on">Lista y votos <span class="badge" id="qCount">0</span></button>
+      <button id="tabPick">Elegir canción</button>
     </nav>
   </div>
 </header>
@@ -23,14 +23,15 @@
 <main class="wrap">
   <div id="now"></div>
 
-  <section id="pick">
+  <section id="pick" hidden>
     <input class="search" id="search" type="search" placeholder="🔎 Busca canción o artista" autocomplete="off">
     <div class="chips" id="chips"></div>
     <div class="list" id="catalog"></div>
     <button class="other" id="otherBtn">✍️ ¿No está la tuya? Escríbela</button>
   </section>
 
-  <section id="queue" hidden>
+  <section id="queue">
+    <button class="btn" id="goPick" style="width:100%;height:48px;margin-top:16px">➕ Pedir una canción</button>
     <div class="legend"><span>👍 = me gusta</span><span>🎤 = me apunto a cantarla</span></div>
     <h3 class="section-title">🎤 Lista para cantar</h3>
     <p class="section-help">Las más votadas 👍 suenan antes.</p>
@@ -174,6 +175,7 @@ $('sheet').addEventListener('submit', async e => {
       $('fTitle').value = ''; $('fArtist').value = '';
       toast(r.duplicate ? (sing ? '¡Ya estaba! Te hemos apuntado a cantarla 🎤' : '¡Ya estaba! Te hemos sumado un 👍')
         : sing ? '🎤 ¡Apuntado! Te llamaremos cuando te toque' : '👍 ¡Propuesta! A ver quién se anima a cantarla');
+      showTab(true); // vuelve a la lista para ver la canción pedida
     }
     closeSheet();
   } catch (err) { fail(err); }
@@ -229,6 +231,7 @@ function showTab(q) {
 }
 $('tabPick').onclick = () => showTab(false);
 $('tabQueue').onclick = () => showTab(true);
+$('goPick').onclick = () => showTab(false);
 
 if (!configured) notConfigured();
 else {
