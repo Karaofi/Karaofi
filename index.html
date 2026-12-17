@@ -110,7 +110,7 @@ function renderCatalog() {
 
 function songRow(s, i) {
   const pos = i === null ? '' : `<div class="pos ${i < 3 ? 'top3' : ''}">${i + 1}</div>`;
-  const mine = canDelete(s, uid) ? `<a href="#" data-del="${s.id}" style="color:#f87171">quitar</a>` : '';
+  const mine = canDelete(s, uid) ? `<a href="#" data-del="${s.id}" class="del">quitar</a>` : '';
   const who = s.mics.includes(uid) ? '🎤 Te has apuntado' : s.mics.length ? `🎤 ${s.mics.length} ${s.mics.length > 1 ? 'personas' : 'persona'}` : '';
   const line = [who, mine].filter(Boolean).join(' · ');
   return `<div class="row ${i === null ? 'idea' : ''}">${pos}

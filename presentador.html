@@ -9,24 +9,24 @@
 <style>
   .grid { display: grid; grid-template-columns: 1fr 300px; gap: 20px; max-width: 1200px; margin: 0 auto; padding: 20px; }
   @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
-  h1 { margin: 0 0 4px; font-size: 24px; }
-  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 24px 0 8px; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
-  .nowbig { padding: 18px; border-radius: var(--radius); background: linear-gradient(120deg, #ff3d8b33, #8b5cf633);
-    border: 1px solid #ff3d8b55; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  h1 { margin: 0 0 4px; font-size: 22px; line-height: 28px; font-weight: 600; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); font-weight: 600; margin: 24px 0 8px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+  .nowbig { padding: 18px; border-radius: var(--radius); background: var(--golden-200);
+    border: 1px solid var(--golden-300); display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
   .nowbig .info { flex: 1; min-width: 200px; }
-  .nowbig b { font-size: 22px; display: block; }
+  .nowbig b { font-size: 22px; font-weight: 600; display: block; }
   .actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-  .votes { flex: none; min-width: 52px; text-align: center; font-weight: 800; color: var(--gold); }
-  .row.next { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
-  .yt { background: #ff0000; color: #fff; text-decoration: none; }
-  .qr { background: #fff; border-radius: 12px; padding: 10px; }
+  .votes { flex: none; min-width: 52px; text-align: center; font-weight: 800; color: var(--orange-700); }
+  .row.next { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber) inset; }
+  .yt { background: #fff; color: var(--text); border: 1px solid var(--muted); text-decoration: none; }
+  .qr { background: #fff; border-radius: 12px; padding: 10px; border: 1px solid var(--line); }
   .qr svg { width: 100%; height: auto; display: block; }
   .url { font-family: ui-monospace, monospace; font-size: 14px; word-break: break-all; margin-top: 8px; }
   .help li { margin-bottom: 6px; color: var(--muted); font-size: 14px; }
-  .pin { color: var(--gold); }
+  .pin { color: var(--orange-700); }
   .row.idea { opacity: .75; border-style: dashed; }
-  .mics { color: #c4b5fd; }
+  .mics { color: var(--orange-700); }
   .gate { max-width: 520px; margin: 80px auto; padding: 0 20px; text-align: center; }
   .gate .btn { margin-top: 16px; }
   a.btn { text-decoration: none; text-align: center; }
@@ -130,7 +130,7 @@ function render() {
   const n = state.nowPlaying;
   $('now').innerHTML = n ? `<div class="nowbig">
       <div class="info"><b>${esc(n.title)}</b><span class="muted">${esc(n.artist || '')}</span><div style="margin-top:4px">${who(n)}</div></div>
-      <a class="btn small yt" href="${ytUrl(n)}" target="karaokeYT">YouTube</a>
+      <a class="btn small yt" href="${ytUrl(n)}" target="karaokeYT">▶️ YouTube</a>
       <button class="btn small ghost" data-a="finish">✓ Terminada</button></div>`
     : `<div class="card muted">Nadie cantando. Pulsa <b>▶ Cantar</b> en la siguiente canción.</div>`;
 
@@ -143,7 +143,7 @@ function render() {
         <div class="who">${who(s)}</div>
       </div>
       <div class="actions">
-        <a class="btn small yt" href="${ytUrl(s)}" target="karaokeYT">YouTube</a>
+        <a class="btn small yt" href="${ytUrl(s)}" target="karaokeYT">▶️ YouTube</a>
         ${idea ? '' : `<button class="btn small" data-a="play" data-id="${s.id}">▶ Cantar</button>
         <button class="btn small ghost" data-a="pin" data-id="${s.id}" title="Fijar arriba">📌</button>`}
         <button class="btn small ghost" data-a="delete" data-id="${s.id}" title="Quitar">🗑</button>

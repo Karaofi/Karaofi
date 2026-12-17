@@ -6,24 +6,25 @@
 <title>🎤 Karaoke</title>
 <link rel="stylesheet" href="styles.css">
 <style>
-  body { overflow: hidden; }
+  /* modo oscuro IATI (DarkColorsPalette): mejor para proyector */
+  body { overflow: hidden; --bg: #1D1D1B; --text: #F7F7F6; --muted: #A7A6A1; --line: #393936; background: var(--bg); color: var(--text); }
   .stage { display: grid; grid-template-columns: 1.4fr 1fr; gap: 4vw; height: 100vh; padding: 5vh 5vw; align-items: center; }
-  .label { text-transform: uppercase; letter-spacing: .3vw; color: #ffb3d1; font-weight: 800; font-size: 1.6vw; }
-  .song { font-size: 5vw; font-weight: 850; line-height: 1.05; margin: 1vh 0; letter-spacing: -.1vw; }
+  .label { text-transform: uppercase; letter-spacing: .3vw; color: var(--amber); font-weight: 600; font-size: 1.6vw; }
+  .song { font-size: 5vw; font-weight: 700; line-height: 1.05; margin: 1vh 0; letter-spacing: -.1vw; }
   .artist { font-size: 2.4vw; color: var(--muted); }
-  .singer { font-size: 2.6vw; margin-top: 2vh; color: #c4b5fd; font-weight: 700; }
+  .singer { font-size: 2.6vw; margin-top: 2vh; color: var(--amber); font-weight: 600; }
   .next { margin-top: 6vh; }
   .next ol { margin: 1.5vh 0 0; padding: 0; list-style: none; }
   .next li { font-size: 2vw; padding: 1vh 0; border-bottom: 1px solid var(--line); display: flex; gap: 1.2vw; }
-  .next li span.v { margin-left: auto; color: var(--gold); font-weight: 800; }
-  .next li span.n { color: var(--muted); font-weight: 800; width: 2.5vw; }
-  .qrbox { background: #fff; border-radius: 2vw; padding: 2vw; text-align: center; color: #111; }
+  .next li span.v { margin-left: auto; color: var(--amber); font-weight: 700; }
+  .next li span.n { color: var(--muted); font-weight: 700; width: 2.5vw; }
+  .qrbox { background: #fff; border-radius: 2vw; padding: 2vw; text-align: center; color: #1D1D1B; }
   .qrbox svg { width: 100%; height: auto; display: block; }
   .qrbox b { display: block; font-size: 2.4vw; margin-top: 1.2vw; }
-  .qrbox small { font-size: 1.3vw; color: #555; word-break: break-all; }
+  .qrbox small { font-size: 1.3vw; color: #53534E; word-break: break-all; }
   .next.ideas { margin-top: 4vh; opacity: .8; }
   .next.ideas li { font-size: 1.6vw; }
-  .idle .song { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .idle .song { background: linear-gradient(90deg, var(--amber), var(--brand)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 </style>
 </head>
 <body>
